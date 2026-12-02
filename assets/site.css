@@ -1,0 +1,212 @@
+/* Just Random Games: one stylesheet, no dependencies. */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  color-scheme: light dark;
+
+  --page-bg:        #fff8ef;
+  --page-text:      #1f1b24;
+  --page-text-mute: #5f5868;
+  --card-bg:        #ffffff;
+  --card-border:    rgba(31, 27, 36, 0.10);
+  --card-shadow:    0 1px 2px rgba(31, 27, 36, 0.06), 0 8px 24px rgba(31, 27, 36, 0.06);
+  --pill-bg:        #f3ece2;
+  --accent:         #ff4f9a;
+  --accent-2:       #2f8cff;
+  --accent-text:    #c82a6e;
+  --focus:          #2f8cff;
+  --radius:         20px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page-bg:        #17151c;
+    --page-text:      #f3eee8;
+    --page-text-mute: #a8a1b0;
+    --card-bg:        #221f29;
+    --card-border:    rgba(255, 255, 255, 0.08);
+    --card-shadow:    0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+    --pill-bg:        #2f2b37;
+    --accent-text:    #ff6fae;
+  }
+}
+
+body {
+  background: var(--page-bg);
+  color: var(--page-text);
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+
+/* ---------- Nav ---------- */
+
+.nav {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 16px;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.wordmark__die {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+  transform: rotate(-8deg);
+  transition: transform 0.3s ease;
+}
+.wordmark:hover .wordmark__die { transform: rotate(172deg); }
+
+/* ---------- Main ---------- */
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.hero { max-width: 640px; margin-bottom: 48px; }
+
+.hero h1 {
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+
+.hero__wobble {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero p { font-size: 1.15rem; color: var(--page-text-mute); }
+
+.section-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--page-text-mute);
+  margin-bottom: 16px;
+}
+
+/* ---------- Cards ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover { transform: translateY(-3px) rotate(-0.4deg); }
+
+.card__art {
+  aspect-ratio: 16 / 10;
+  display: grid;
+  place-items: center;
+}
+
+.card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  flex: 1;
+}
+
+.card__title { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.01em; }
+.card__desc  { color: var(--page-text-mute); }
+
+.pills { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+.pill {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--pill-bg);
+}
+
+.card__cta {
+  margin-top: auto;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+.card:hover .card__cta span { display: inline-block; transform: translateX(3px); transition: transform 0.2s ease; }
+
+/* Snack Picker art: four board tiles on the game's pink-to-blue gradient. */
+.card__art--snack {
+  background: linear-gradient(135deg, #ff4f9a, #2f8cff);
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4%;
+  padding: 0 7%;
+}
+
+.card__art--snack .tile {
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 22%;
+  background: linear-gradient(#fbfbfd, #e2e2e8);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+  display: grid;
+  place-items: center;
+  transition: transform 0.25s ease;
+}
+.card__art--snack .tile:nth-child(odd)  { transform: rotate(-6deg); }
+.card__art--snack .tile:nth-child(even) { transform: rotate(5deg) translateY(6%); }
+.card:hover .card__art--snack .tile { transform: rotate(0) translateY(-4%); }
+
+.card__art--snack img { width: 82%; height: auto; }
+
+/* ---------- Footer ---------- */
+
+.footer {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px 32px;
+  font-size: 0.85rem;
+  color: var(--page-text-mute);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  .card:hover, .card:hover .card__art--snack .tile { transform: none; }
+}
