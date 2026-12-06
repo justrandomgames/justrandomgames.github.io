@@ -168,15 +168,22 @@ a { color: inherit; }
 }
 .card:hover .card__cta span { display: inline-block; transform: translateX(3px); transition: transform 0.2s ease; }
 
-/* Snack Picker art: four board tiles on the game's pink-to-blue gradient. */
-.card__art--snack {
-  background: linear-gradient(135deg, #ff4f9a, #2f8cff);
+/* Tile art: four game pieces on tilted tiles. Each game sets its own backdrop below. */
+.card__art--tiles {
   grid-template-columns: repeat(4, 1fr);
   gap: 4%;
   padding: 0 7%;
 }
 
-.card__art--snack .tile {
+/* Snack Picker: the game's pink-to-blue gradient. */
+.card__art--snack { background: linear-gradient(135deg, #ff4f9a, #2f8cff); }
+
+/* Poison Drink: pink sky over an aqua pool, the waterline just under the tiles' middle. */
+.card__art--poison {
+  background: linear-gradient(to bottom, #ffd6e8 0%, #ff8fc0 56%, #5fd6d8 56%, #2aaeb6 100%);
+}
+
+.card__art--tiles .tile {
   aspect-ratio: 1;
   width: 100%;
   border-radius: 22%;
@@ -186,11 +193,12 @@ a { color: inherit; }
   place-items: center;
   transition: transform 0.25s ease;
 }
-.card__art--snack .tile:nth-child(odd)  { transform: rotate(-6deg); }
-.card__art--snack .tile:nth-child(even) { transform: rotate(5deg) translateY(6%); }
-.card:hover .card__art--snack .tile { transform: rotate(0) translateY(-4%); }
+.card__art--tiles .tile:nth-child(odd)  { transform: rotate(-6deg); }
+.card__art--tiles .tile:nth-child(even) { transform: rotate(5deg) translateY(6%); }
+.card:hover .card__art--tiles .tile { transform: rotate(0) translateY(-4%); }
 
-.card__art--snack img { width: 82%; height: auto; }
+.card__art--tiles img { width: 82%; height: auto; }
+.card__art--poison img { width: 100%; } /* this art carries more empty margin than the snacks */
 
 /* ---------- Footer ---------- */
 
@@ -208,5 +216,5 @@ a { color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
-  .card:hover, .card:hover .card__art--snack .tile { transform: none; }
+  .card:hover, .card:hover .card__art--tiles .tile { transform: none; }
 }
