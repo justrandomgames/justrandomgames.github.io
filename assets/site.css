@@ -200,6 +200,10 @@ a { color: inherit; }
 .card__art--tiles img { width: 82%; height: auto; }
 .card__art--poison img { width: 100%; } /* this art carries more empty margin than the snacks */
 
+/* Meal Survivor: the icon's green glow, with the game's cream tiles. */
+.card__art--meal { background: radial-gradient(120% 120% at 50% 20%, #4cc46a, #1f7a3c 70%, #14231a); }
+.card__art--meal .tile { background: #fff8ee; }
+
 /* ---------- Footer ---------- */
 
 .footer {
