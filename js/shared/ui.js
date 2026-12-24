@@ -59,7 +59,7 @@ export function preloader() {
 }
 
 /**
- * game: its id, which is also its folder. art: every picture, for the offline cache.
+ * game: its id. art: every picture, for the offline cache.
  * tutorial(n): the how-to-play steps for n players, [{ art, title, text }].
  * onAction(action, element): taps on anything with data-action that the shell doesn't handle.
  * start(): begin a new game with the current players. resume(): show the saved match again.

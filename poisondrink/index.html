@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Meal Survivor</title>
-  <meta name="description" content="A pass-and-play luck game for 2 to 6 players. Pick a taco, a cat, a pizza or a goat, and hope yours survives.">
-  <meta name="theme-color" content="#14231a">
+  <title>Poison Drink</title>
+  <meta name="description" content="A pass-and-play luck game for 2 to 6 players. The flamingo poisoned the drinks: take turns sipping, and don’t get a bad one.">
+  <meta name="theme-color" content="#0e1f27">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Random Games">
-  <link rel="canonical" href="https://www.justrandomgames.com/meal-survivor/">
+  <link rel="canonical" href="https://www.justrandomgames.com/poisondrink/">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
@@ -29,7 +29,7 @@
   <div id="toast" class="toast" role="status" aria-live="assertive"></div>
   <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
   <div id="balloons" class="balloons" aria-hidden="true"></div>
-  <noscript>Meal Survivor needs JavaScript to run.</noscript>
+  <noscript>Poison Drink needs JavaScript to run.</noscript>
   <script>
     // Safety net: if the game's scripts fail to start (for example a half-updated offline cache),
     // show a button that clears the cache and reloads, instead of a blank page.
@@ -39,7 +39,7 @@
         if (document.documentElement.dataset.ready) return;
         var app = document.getElementById('app');
         app.innerHTML =
-          '<div class="screen cover neutral"><h1>Meal Survivor didn’t load</h1>' +
+          '<div class="screen cover neutral"><h1>Poison Drink didn’t load</h1>' +
           '<p>This usually means an update only half downloaded.</p>' +
           '<button class="btn" id="fix">Fix and reload</button></div>';
         document.getElementById('fix').onclick = function () {

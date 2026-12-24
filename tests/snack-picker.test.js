@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../snack-picker/js/game.js';
-import { SNACKS_BY_MODE } from '../snack-picker/js/snacks.js';
+import * as G from '../snackpicker/js/game.js';
+import { SNACKS_BY_MODE } from '../snackpicker/js/snacks.js';
 import { seeded, people, COUNTS, near, viaJson } from './helpers.js';
 
 const round = (n, spots, opts = {}) => {

@@ -17,7 +17,7 @@ Plain HTML, CSS and JavaScript modules. No build step, no dependencies, no track
 - `js/shared/`, `css/`: what the games share. `match.js` has rounds, scoring and tie-breaks; `store.js` the saved players and games; `ui.js` the top bar, pop-ups and tutorial.
 - `sw.js`: offline support. Raise the version in `CACHE` and update the `CORE` list when files change.
 - `docs/PLATFORM.md`: rule decisions for 3 to 6 players, and how even the odds are.
-- `poison-drink/tools/art/`: makes the drink pictures on a Mac, with nothing uploaded. Prompts and seeds are in `prompts.json`; `batch.py` makes the pictures, `poison.py` the poisoned versions. Art is unbranded, with no text or logos.
+- `poisondrink/tools/art/`: makes the drink pictures on a Mac, with nothing uploaded. Prompts and seeds are in `prompts.json`; `batch.py` makes the pictures, `poison.py` the poisoned versions. Art is unbranded, with no text or logos.
 
 ## Run locally
 
@@ -33,7 +33,7 @@ node --test tests/*.test.js
 
 ## Add a game
 
-1. Make a `<game>/` folder like the others, and use `createShell` from `js/shared/ui.js` for the top bar, scores and tutorial.
+1. Make a `<game>/` folder like the others (one word: a folder with the same name as another repo in this GitHub account doesn't work, because GitHub Pages sends that address to the other repo), and use `createShell` from `js/shared/ui.js` for the top bar, scores and tutorial.
 2. Add its id to `GAMES` in `js/shared/store.js` and its name to `TITLES` in `js/home.js`.
 3. Add a card to `index.html`, with its images in `assets/<game>/`.
 4. Add its files to `CORE` in `sw.js`, and tests in `tests/`.

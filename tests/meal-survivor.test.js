@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../meal-survivor/js/game.js';
+import * as G from '../mealsurvivor/js/game.js';
 import { seeded, people, COUNTS, near, viaJson } from './helpers.js';
 
 const seats = (n) => people(n).map((_, i) => i);

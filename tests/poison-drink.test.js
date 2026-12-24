@@ -1,9 +1,9 @@
 import test from 'node:test';
 import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import * as G from '../poison-drink/js/game.js';
-import { DRINK_NAMES, ALL_ART } from '../poison-drink/js/drinks.js';
-import { sceneLayout } from '../poison-drink/js/layout.js';
+import * as G from '../poisondrink/js/game.js';
+import { DRINK_NAMES, ALL_ART } from '../poisondrink/js/drinks.js';
+import { sceneLayout } from '../poisondrink/js/layout.js';
 import { seeded, people, COUNTS, near, viaJson } from './helpers.js';
 
 const seats = (n) => people(n).map((_, i) => i);
@@ -14,7 +14,7 @@ const poisonSpot = (r) => r.poisons.find((p) => r.sipped[p] === null);
 test('every drink has a name', () => assert.deepEqual([...G.DRINKS, ...G.MORE_DRINKS].sort(), Object.keys(DRINK_NAMES).sort()));
 
 test('every picture exists', () => {
-  for (const src of ALL_ART) assert.ok(existsSync(new URL(`../poison-drink/${src}`, import.meta.url)), src);
+  for (const src of ALL_ART) assert.ok(existsSync(new URL(`../poisondrink/${src}`, import.meta.url)), src);
 });
 
 test('the bar: six drinks for every poisoned one, one fewer poisoned than players', () => {
