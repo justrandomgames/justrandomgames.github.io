@@ -2,12 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Just Random Games</title>
   <meta name="description" content="Small, free games you can play in a browser. No ads, no accounts, no tracking.">
   <link rel="canonical" href="https://www.justrandomgames.com/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=3">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Random Games">
+  <link rel="stylesheet" href="css/players.css">
+  <link rel="stylesheet" href="assets/site.css?v=4">
   <meta name="theme-color" content="#fff8ef" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#17151c" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
@@ -15,6 +19,7 @@
   <meta property="og:description" content="Small, free games you can play in a browser. No ads, no accounts, no tracking.">
   <meta property="og:url" content="https://www.justrandomgames.com/">
   <meta property="og:site_name" content="Just Random Games">
+  <script type="module" src="js/home.js"></script>
 </head>
 <body>
 
@@ -34,14 +39,25 @@
 
     <section class="hero">
       <h1>Small games, <span class="hero__wobble">just for fun</span>.</h1>
-      <p>Free games that run in your browser. Pick one and play.</p>
+      <p>Free games for 2 to 6 players, on one phone.</p>
     </section>
 
-    <h2 class="section-label">Games</h2>
+    <!-- Filled in by js/home.js. Hidden until then, so the games still show without it. -->
+    <section class="players" id="players" aria-labelledby="players-title" hidden>
+      <h2 class="players__title" id="players-title">Who's playing?</h2>
+      <ol class="player-list"></ol>
+      <button class="add-player" type="button" data-action="add">+ Add a player</button>
+      <p class="player-warning" role="status" hidden></p>
+      <button class="big-button" type="button" data-action="done">Pick a game <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section id="games">
+    <div class="party" id="party"></div>
+    <h2 class="section-label">Pick a game</h2>
 
     <div class="grid">
 
-      <a class="card" href="https://snackpicker.justrandomgames.com/">
+      <article class="card" data-game="snack-picker">
         <div class="card__art card__art--tiles card__art--snack" aria-hidden="true">
           <span class="tile"><img src="assets/snack-picker/swirl-lollipop.webp" alt="" width="360" height="360"></span>
           <span class="tile"><img src="assets/snack-picker/strawberry.webp" alt="" width="360" height="360"></span>
@@ -52,18 +68,21 @@
           <h3 class="card__title">Snack Picker</h3>
           <p class="card__desc">
             Hide your icon on a snack, then take turns picking.
-            Pick the other player's snack and you lose the round.
+            Pick someone else's snack and you're out.
           </p>
           <ul class="pills" aria-label="Details">
-            <li class="pill">2 players</li>
+            <li class="pill">2–6 players</li>
             <li class="pill">One phone</li>
             <li class="pill">Works offline</li>
           </ul>
-          <span class="card__cta">Play <span aria-hidden="true">→</span></span>
+          <div class="card__links">
+            <a class="card__cta" href="snack-picker/">Play <span aria-hidden="true">→</span></a>
+            <a class="card__how" href="snack-picker/#how">How to play</a>
+          </div>
         </div>
-      </a>
+      </article>
 
-      <a class="card" href="https://poisondrink.justrandomgames.com/">
+      <article class="card" data-game="poison-drink">
         <div class="card__art card__art--tiles card__art--poison" aria-hidden="true">
           <span class="tile"><img src="assets/poison-drink/flamingo-float.webp" alt="" width="480" height="480"></span>
           <span class="tile"><img src="assets/poison-drink/pineapple.webp" alt="" width="360" height="360"></span>
@@ -73,19 +92,22 @@
         <div class="card__body">
           <h3 class="card__title">Poison Drink</h3>
           <p class="card__desc">
-            A sneaky flamingo poisoned one of the drinks.
-            Take turns sipping, and don't get the poisoned one.
+            A sneaky flamingo has been poisoning the drinks.
+            Take turns sipping, and don't get a bad one.
           </p>
           <ul class="pills" aria-label="Details">
-            <li class="pill">2 players</li>
+            <li class="pill">2–6 players</li>
             <li class="pill">One phone</li>
             <li class="pill">Works offline</li>
           </ul>
-          <span class="card__cta">Play <span aria-hidden="true">→</span></span>
+          <div class="card__links">
+            <a class="card__cta" href="poison-drink/">Play <span aria-hidden="true">→</span></a>
+            <a class="card__how" href="poison-drink/#how">How to play</a>
+          </div>
         </div>
-      </a>
+      </article>
 
-      <a class="card" href="https://mealsurvivor.justrandomgames.com/">
+      <article class="card" data-game="meal-survivor">
         <div class="card__art card__art--tiles card__art--meal" aria-hidden="true">
           <span class="tile"><img src="assets/meal-survivor/taco.webp" alt="" width="360" height="360"></span>
           <span class="tile"><img src="assets/meal-survivor/cat.webp" alt="" width="360" height="360"></span>
@@ -99,15 +121,19 @@
             Three get knocked out at random. Hope yours survives!
           </p>
           <ul class="pills" aria-label="Details">
-            <li class="pill">2 players</li>
+            <li class="pill">2–6 players</li>
             <li class="pill">One phone</li>
             <li class="pill">Works offline</li>
           </ul>
-          <span class="card__cta">Play <span aria-hidden="true">→</span></span>
+          <div class="card__links">
+            <a class="card__cta" href="meal-survivor/">Play <span aria-hidden="true">→</span></a>
+            <a class="card__how" href="meal-survivor/#how">How to play</a>
+          </div>
         </div>
-      </a>
+      </article>
 
     </div>
+    </section>
 
   </main>
 

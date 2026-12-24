@@ -1,0 +1,210 @@
+/* Tokens, buttons, the scoreboard, covers and pop-ups are in ../css/base.css. */
+:root {
+  --green-deep: #219443;
+  --bg: #1f2d33;
+  --bg-2: #2a3c44;
+  --text-dim: #b9c4c8;
+  --banner: #3c5560;
+  --cover: #3c5560;
+}
+/* ---------- Mode picker ---------- */
+.modes-screen { gap: 16px; justify-content: safe center; overflow-y: auto; }
+/* Flex so short rows centre: portrait is 3 per row with Sampler and Random on their own row; landscape is 5 per row. */
+.modes { --cols: 3; --gap: 12px; --card-art: min(21vw, 8.5dvh, 100px); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); width: 100%; max-width: 520px; margin: 0 auto; }
+.modes-break { flex-basis: 100%; height: 0; }
+.mode-card {
+  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  min-width: 0;
+  border: 0;
+  border-radius: 22px;
+  padding: 10px 4px 8px;
+  background: linear-gradient(180deg, #e3b57b, #c98e52);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.15), 0 8px 18px rgba(0, 0, 0, 0.35);
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: #4a2a0a;
+  font-size: 16px; /* "Charcuterie" just fits a 375pt-wide phone */
+  font-weight: 800;
+}
+.mode-card img { width: var(--card-art); height: var(--card-art); pointer-events: none; filter: drop-shadow(0 4px 4px rgba(70, 35, 0, 0.35)); }
+/* Sampler: three snacks from different kinds, overlapping */
+.mix-art { position: relative; width: var(--card-art); height: var(--card-art); pointer-events: none; }
+.mode-card .mix-art img { position: absolute; width: 62%; height: 62%; }
+.mix-art img:nth-child(1) { left: 0; top: 0; }
+.mix-art img:nth-child(2) { right: 0; top: 10%; }
+.mix-art img:nth-child(3) { left: 19%; bottom: 0; }
+/* Random: the shuffle arrows in a dashed circle, like the random-icon button */
+.random-art { width: var(--card-art); height: var(--card-art); border-radius: 50%; border: 3px dashed rgba(74, 42, 10, 0.45); display: grid; place-items: center; box-sizing: border-box; }
+.random-art svg { width: 55%; height: 55%; fill: rgba(74, 42, 10, 0.75); }
+.mode-card:active { transform: scale(0.97); }
+.cover .rules { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 6px; font-size: 18px; font-weight: 600; }
+/* ---------- Game screen ---------- */
+.game { gap: 10px; padding-bottom: calc(var(--safe-bottom) + 10px); }
+.clock { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.clock.low { color: #ff6259; animation: pulse 0.8s ease-in-out infinite; }
+.board-area { flex: 1; min-height: 0; display: grid; place-items: center; position: relative; }
+.board {
+  --cols: 3;
+  --rows: 7;
+  --cw: 80px;
+  --ch: 80px;
+  --gap: 4px;
+  --pad: 12px;
+  --art: 64px;
+  --handle: 26px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cw));
+  grid-template-rows: repeat(var(--rows), var(--ch));
+  gap: var(--gap);
+  padding: var(--pad);
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 70% at 25% 10%, rgba(255, 240, 210, 0.28), transparent 60%),
+    repeating-linear-gradient(var(--grain, 91deg),
+      rgba(110, 60, 15, 0.13) 0 2px, transparent 2px 11px,
+      rgba(90, 45, 10, 0.09) 11px 12px, transparent 12px 27px,
+      rgba(255, 230, 190, 0.08) 27px 29px, transparent 29px 41px),
+    linear-gradient(var(--grain, 91deg), #dfb37a, #cf9659 45%, #d9a76c 70%, #c88b4f);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 235, 200, 0.25),
+    inset 0 -8px 16px rgba(90, 45, 5, 0.28),
+    inset 0 8px 14px rgba(255, 240, 215, 0.18),
+    0 18px 34px rgba(0, 0, 0, 0.5);
+}
+.board[data-orient="landscape"] { --grain: 1deg; }
+/* The cheese-board handle, on the hardware "bottom" of the phone. */
+.board::after {
+  content: "";
+  position: absolute;
+  background:
+    radial-gradient(circle at center, var(--bg) 0 7px, rgba(70, 35, 5, 0.6) 8px, transparent 10px),
+    linear-gradient(var(--grain, 91deg), #d6a56a, #c4874c);
+  box-shadow: inset 0 0 0 2px rgba(255, 235, 200, 0.2), 0 8px 16px rgba(0, 0, 0, 0.4);
+}
+.board[data-handle="bottom"] { margin-bottom: var(--handle); }
+.board[data-handle="right"] { margin-right: var(--handle); }
+.board[data-handle="left"] { margin-left: var(--handle); }
+.board[data-handle="bottom"]::after { left: 50%; top: 100%; width: 74px; height: var(--handle); margin-left: -37px; border-radius: 0 0 20px 20px; margin-top: -2px; }
+.board[data-handle="right"]::after { top: 50%; left: 100%; height: 74px; width: var(--handle); margin-top: -37px; border-radius: 0 20px 20px 0; margin-left: -2px; }
+.board[data-handle="left"]::after { top: 50%; right: 100%; height: 74px; width: var(--handle); margin-top: -37px; border-radius: 20px 0 0 20px; margin-right: -2px; }
+.snack {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 14px;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.snack img {
+  width: var(--art);
+  height: var(--art);
+  pointer-events: none;
+  -webkit-user-drag: none;
+  /* The photos are cut out, so give them a soft shadow to sit on the board. */
+  filter: drop-shadow(0 3px 3px rgba(70, 35, 0, 0.35));
+  transition: transform 0.12s ease, opacity 0.25s ease;
+}
+.board.loading .snack img { opacity: 0; }
+.board.loading .snack { pointer-events: none; }
+.board.loading::before {
+  content: "Setting out the snacks…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(74, 42, 10, 0.75);
+  font-size: 18px;
+  font-weight: 800;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+/* Picked snacks get a halo in the picker's colour: pink, blue, or half and half when both picked it.
+   Pink is on the left and blue on the right, like the scoreboard. */
+.snack { isolation: isolate; }
+.snack.picked::before,
+.snack.picked::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: calc(var(--art) * 1.04);
+  height: calc(var(--art) * 1.04);
+  border-radius: 50%;
+  background: conic-gradient(var(--h1) 0 50%, var(--h0) 0 100%);
+  animation: halo-in 0.35s ease-out;
+}
+/* The ring */
+.snack.picked::before {
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+}
+/* A soft tinted glow inside it */
+.snack.picked::after {
+  -webkit-mask: radial-gradient(closest-side, transparent 35%, rgba(0, 0, 0, 0.4) 100%);
+  mask: radial-gradient(closest-side, transparent 35%, rgba(0, 0, 0, 0.4) 100%);
+}
+@keyframes halo-in { from { transform: scale(0.5); opacity: 0; } }
+.snack:active img { transform: scale(0.92); }
+.snack.gone img { visibility: hidden; }
+.snack .tile { position: absolute; --s: calc(var(--art) * 0.8); }
+.board.locked .snack { pointer-events: none; }
+.progress { width: 100%; height: 6px; border-radius: 3px; background: #ececf0; overflow: hidden; }
+.progress > div { height: 100%; width: 100%; background: var(--pc, var(--green)); transform-origin: left; }
+.bonus-callout {
+  margin: 6px 0;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: rgba(255, 197, 49, 0.12);
+  border: 2px solid var(--gold);
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.bonus-callout strong { color: var(--gold); font-size: 18px; }
+/* ---------- Landscape phones: one-row HUD to save height ---------- */
+@media (orientation: landscape) and (max-height: 560px) {
+  :root { --nav-top: 6px; }
+  .screen { padding-top: calc(var(--safe-top) + var(--nav-space)); padding-bottom: calc(var(--safe-bottom) + 8px); }
+  .game { gap: 6px; }
+  .hud { grid-template-columns: auto 1fr auto auto; grid-template-areas: "p0 banner mid p1"; gap: 10px; }
+  .hud.many { grid-template-columns: minmax(0, 1.4fr) auto minmax(0, 1fr) auto; grid-template-areas: "chips dots banner menu"; }
+  .banner { padding: 6px 12px; font-size: 16px; }
+  .mid { grid-auto-flow: column; align-items: center; gap: 8px; }
+  .modes-screen { gap: 8px; padding-top: calc(var(--safe-top) + var(--nav-top)); } /* the title shares the top bar's row */
+  .modes-screen .title { font-size: 32px; margin: 0; }
+  .modes { --cols: 5; --gap: 10px; --card-art: min(12vw, 15vh, 100px); max-width: 760px; }
+  .modes-break { display: none; }
+  .mode-card { padding: 8px 6px 6px; }
+  .cover { gap: 8px; }
+  .cover .tile { --s: 72px; }
+  .cover h1 { font-size: 32px; max-width: 24ch; }
+  .cover .btn { margin-top: 6px; }
+  .results .tile { --s: 70px; }
+}
+/* Short portrait screens (phones with the browser bars showing): tighter mode picker */
+@media (orientation: portrait) and (max-height: 700px) {
+  .modes-screen { gap: 10px; }
+  .modes { --gap: 10px; --card-art: min(21vw, 7.5dvh, 100px); }
+}
+@media (orientation: portrait) and (max-height: 600px) {
+  .modes-screen .subtitle { display: none; }
+}
+
+/* Three or more players: each snack can be picked once, so a picked one fades back. */
+.snack.spent img { opacity: 0.4; }
+/* Whoever hid on a snack that caught someone. Players can share a snack, so there can be several. */
+.owners { position: absolute; inset: 0; display: flex; flex-wrap: wrap; gap: 6px; align-content: center; align-items: center; justify-content: center; }
+.snack .owners .tile { position: static; --s: calc(var(--art) * 0.72); box-shadow: 0 0 0 4px var(--pc), 0 6px 14px rgba(0, 0, 0, 0.35); }
+.snack .owners:not(.n1) .tile { --s: calc(var(--art) * 0.38); box-shadow: 0 0 0 3px var(--pc); }
+/* Bonus clocks are wider than a score: with three or more players everything in the chip shrinks to fit. */
+.hud.many .chip-score.clock { font-size: 14px; }
+.hud.many .chip:has(.clock) { gap: 2px 3px; align-items: center; }
+.hud.many .chip:has(.clock) .tile { --s: 20px; }
+/* Five or six clocks leave no room for the icons. */
+.hud.many .chips:has(.chip:nth-child(5)) .chip:has(.clock) .tile { display: none; }
+.hud.many .chips:has(.chip:nth-child(5)) .chip-score.clock { grid-area: 1 / 1 / 2 / 3; font-size: 16px; line-height: 22px; text-align: center; }

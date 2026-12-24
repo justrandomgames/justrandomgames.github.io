@@ -1,2 +1,5 @@
 .DS_Store
 .claude/settings.local.json
+poison-drink/tools/art/raw/
+poison-drink/tools/art/cutout
+__pycache__/

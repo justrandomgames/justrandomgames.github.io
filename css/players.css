@@ -1,0 +1,12 @@
+/* The six player colours, by seat. Shared by the home page and every game.
+   --pc: the colour. --pc-deep: a darker one for text on white. --pc-end: the bottom of a cover screen.
+   --on-pc: text on the colour. */
+:root {
+  --c0: #ff4f9a; --c1: #2f8cff; --c2: #f97316; --c3: #9b5cff; --c4: #12a594; --c5: #f5c518;
+}
+.p0 { --pc: var(--c0); --pc-deep: #d9307a; --pc-end: #d9307a; --on-pc: #fff; }
+.p1 { --pc: var(--c1); --pc-deep: #1a66d1; --pc-end: #1a66d1; --on-pc: #fff; }
+.p2 { --pc: var(--c2); --pc-deep: #b94a06; --pc-end: #c2540a; --on-pc: #fff; }
+.p3 { --pc: var(--c3); --pc-deep: #7434d6; --pc-end: #7434d6; --on-pc: #fff; }
+.p4 { --pc: var(--c4); --pc-deep: #0b7a6e; --pc-end: #0b7a6e; --on-pc: #fff; }
+.p5 { --pc: var(--c5); --pc-deep: #856100; --pc-end: #e0a800; --on-pc: #2a2000; }
