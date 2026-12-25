@@ -33,7 +33,7 @@ export const DRINK_NAMES = {
   swirl: 'Slush swirl',
 };
 
-/** A drink's picture: as served, `poison` (fizzing purple) or `sipped` (the same glass, empty). */
+/** A drink's picture: as served, `poison` (fizzing purple) or `drained` (the same glass, empty). */
 export const drinkSrc = (id, state = '') => `art/drinks/${id}${state ? `-${state}` : ''}.webp`;
 
 export const FLAMINGO = {
@@ -47,7 +47,7 @@ export const SCENE_FILES = ['art/canopy.webp', 'art/bar.webp', 'art/pool.webp'];
 /** Every image a bar with these drinks needs. */
 export const artFor = (ids) => [
   ...SCENE_FILES,
-  ...ids.flatMap((id) => [drinkSrc(id), drinkSrc(id, 'poison'), drinkSrc(id, 'sipped')]),
+  ...ids.flatMap((id) => [drinkSrc(id), drinkSrc(id, 'poison'), drinkSrc(id, 'drained')]),
   ...Object.values(FLAMINGO),
 ];
 

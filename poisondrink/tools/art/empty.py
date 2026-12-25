@@ -13,9 +13,16 @@ outline, stem, handle and garnish are the very same pixels. What to paint is in 
     rim      [cx, cy, rx, ry]: draw the glass's rim, where the drink hid it.
     straws   [x1, y1, x2, y2, width]: carry a straw on from (x1, y1), where it met the drink, to (x2, y2).
              A sixth number is how often the pattern repeats: 26 px suits stripes, 3 a plain straw.
-    move     {"shape", "by", "tilt"}: something that was floating sinks to the bottom of the glass.
+    move     [{"shape", "to", "tilt", "scale"}]: things that floated in the drink, put down with their middle at
+             "to". Nothing may hang in the air or end where the drink used to cut it off, so take only a part that
+             looks whole: a half slice, a cherry's stem. "inside" trims the shape.
+    mirror   {"shape", "about"}: the part of a slice the drink hid, copied from its other side.
+    stick    [x1, y1, x2, y2, width]: what's left of a popsicle.
+    pearls   [[x, y, radius]]: what's left of the tapioca.
+    leaves   shapes where everything green goes.
+    calm     shapes where a trace of something that's gone still shows in the glass.
+    glaze    shapes where the glass keeps its relief but loses the drink's colour.
     ribs     shapes where the glass itself is cut or ribbed: the full picture's relief is kept there.
-    dark     shapes where only the dark things stay (tapioca pearls).
     wash     shapes that turn half clear, for painted glass.
     fill     shapes to make solid, where the cutout left holes in the glass.
     pale     shapes that lose the blue cast of the water around them.
@@ -122,6 +129,47 @@ def glass(area, spec, drink):
     return over(out, drink, 0.4 * np.clip((v - 0.9) / 0.1, 0, 1) * spec.get("drops", 1))
 
 
+def put_down(src, alpha, m):
+    """A piece of the full picture, turned, resized and moved: its colours and how solid it is."""
+    shape = mask(m["shape"]) * alpha
+    if "inside" in m:
+        shape *= mask(m["inside"])
+    ys, xs = np.where(shape > 0.5)
+    cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
+    a, k, (tx, ty) = math.radians(m.get("tilt", 0)), 1 / m.get("scale", 1), m["to"]
+    c, s = math.cos(a) * k, math.sin(a) * k
+    layer = Image.fromarray(np.dstack([src, 255 * shape]).clip(0, 255).astype("uint8"))
+    # Colours and edge apart, so nothing from around the piece bleeds into it.
+    back = (c, -s, cx - c * tx + s * ty, s, c, cy - s * tx - c * ty)
+    layer = np.asarray(layer.transform((SIZE, SIZE), Image.AFFINE, back, Image.BICUBIC), float)
+    return layer[..., :3], layer[..., 3] / 255
+
+
+def draw_stick(line):
+    x1, y1, x2, y2, w = line
+    length = math.hypot(x2 - x1, y2 - y1)
+    dx, dy = (x2 - x1) / length, (y2 - y1) / length
+    t = np.clip((XX - x1) * dx + (YY - y1) * dy, 0, length)
+    dist = np.hypot(XX - x1 - t * dx, YY - y1 - t * dy)
+    s = -(XX - x1) * dy + (YY - y1) * dx
+    along = (XX - x1) * dx + (YY - y1) * dy
+    shade = 9 * np.sin(s * 1.7 + 0.8 * np.sin(along / 11)) - 60 * np.clip(dist - w / 2 + 2, 0, 1)
+    pink = np.clip(1 - along / (0.5 * length), 0, 1)  # stained where the popsicle was
+    wood = over(np.full((SIZE, SIZE, 3), (226, 192, 146.0)), np.array([222, 120, 118.0]), 0.55 * pink)
+    return wood + shade[..., None], np.clip(w / 2 - dist + 0.5, 0, 1)
+
+
+def draw_pearls(pearls):
+    rgb, a = np.zeros((SIZE, SIZE, 3)), np.zeros((SIZE, SIZE))
+    for x, y, r in pearls:
+        d = np.hypot(XX - x, YY - y)
+        glow = np.exp(-(((XX - x + r * 0.35) ** 2 + (YY - y + r * 0.4) ** 2) / (0.09 * r * r)))
+        ball = np.array([46, 27, 20.0]) + (34 * np.clip(d / r, 0, 1) ** 3 + 120 * glow)[..., None]
+        one = np.clip(r - d + 0.5, 0, 1)
+        rgb, a = over(rgb, ball, one), np.maximum(a, one)
+    return rgb, a
+
+
 def carry_on(rgb, src, straw):
     """Repeat the last stretch of a straw below where it used to meet the drink."""
     x1, y1, x2, y2, w, period = (straw + [26])[:6]
@@ -131,10 +179,19 @@ def carry_on(rgb, src, straw):
     t = (XX - x1) * dx + (YY - y1) * dy
     s = -(XX - x1) * dy + (YY - y1) * dx
     back = t - np.ceil(np.maximum(t, 0.01) / period) * period - (2 if period > 9 else 12)
-    px = np.clip(np.rint(x1 + back * dx - s * dy), 0, SIZE - 1).astype(int)
-    py = np.clip(np.rint(y1 + back * dy + s * dx), 0, SIZE - 1).astype(int)
+    across = np.clip(s, 2.5 - w / 2, w / 2 - 2.5)  # stay off the straw's own edge, which is ragged
+    px = np.clip(np.rint(x1 + back * dx - across * dy), 0, SIZE - 1).astype(int)
+    py = np.clip(np.rint(y1 + back * dy + across * dx), 0, SIZE - 1).astype(int)
     a = np.clip(w / 2 - np.abs(s) + 0.5, 0, 1) * np.clip(t + 3, 0, 1) * np.clip(length - t, 0, 1)
-    return over(rgb, src[py, px], a * 0.85), a
+    colour = src[py, px]
+    if period < 9:  # a plain straw: the same all the way down
+        steps = np.arange(4, 16)
+        offsets = np.linspace(2.5 - w / 2, w / 2 - 2.5, 12)
+        sx = np.rint(x1 - steps[:, None] * dx - offsets * dy).astype(int)
+        sy = np.rint(y1 - steps[:, None] * dy + offsets * dx).astype(int)
+        line = np.median(src[sy, sx], axis=0)
+        colour = np.dstack([np.interp(across, offsets, line[:, c]) for c in range(3)])
+    return over(rgb, colour, a * 0.85), a
 
 
 def empty(name, spec):
@@ -143,14 +200,17 @@ def empty(name, spec):
     light = src @ np.array([0.3, 0.59, 0.11])
     pale = mask(spec.get("pale"), 1.5)
     src = np.dstack([np.maximum(src[..., 0], pale * 0.84 * src[..., 1:].min(2)), src[..., 1:]])
-    keep = np.maximum(mask(spec.get("keep")), mask(spec.get("dark")) * np.clip((125 - light) / 45, 0, 1))
-    gone = mask(spec.get("clear"), grow=3) * (1 - keep)
+    keep = mask(spec.get("keep"))
+    green = mask(spec.get("leaves")) * np.clip((src[..., 1] - src[..., 2] - 2) / 10, 0, 1)
+    green = np.asarray(Image.fromarray((green * 255).astype("uint8")).filter(ImageFilter.MaxFilter(3)), float) / 255
+    green = green * (1 - keep)
+    gone = np.maximum(mask(spec.get("clear"), grow=3) * (1 - keep), green)
     liquid = to_the_edge(mask(spec["liquid"]), np.where(gone > 0.5, 0, alpha), spec.get("reach", 9))
     area = liquid * (alpha > 0.1)
     paint = liquid * (1 - keep)
 
     weight = np.clip(paint, 1e-3, 1) * alpha
-    drink = np.median(src[(paint > 0.9) & (alpha > 0.9)], axis=0)
+    drink = np.median(src[(paint > 0.9) & (alpha > 0.9)], axis=0) if paint.max() > 0.9 else np.array(GLASS, float)
     new = glass(area, spec, drink)
     # Fine relief from the full picture: cut patterns, ribs, the rim.
     relief = np.clip(light - blur(light * weight, 5) / np.maximum(blur(weight, 5), 1e-3), -45, 60)
@@ -162,7 +222,8 @@ def empty(name, spec):
         steep = np.hypot((XX - cx) / rx**2, (YY - cy) / ry**2) / np.maximum(rad, 1e-3)
         ring = (rad - 1) / np.maximum(steep, 1e-4)  # pixels outside (+) or inside (-) the rim
         amount = np.maximum(amount, 0.6 * bump(ring, 0, 5))
-    new += (relief * amount)[..., None]
+    traces = spec.get("clear", []) + spec.get("calm", []) + [t for m in spec.get("move", []) for t in m["shape"]]
+    new += (relief * amount * (1 - np.maximum(mask(traces, 2, grow=5), green)))[..., None]
 
     if ring is not None:  # looking in over the rim: darker, most of all down behind the front of the glass
         new -= (np.clip(-ring / 2, 0, 1) * (14 + 12 * np.clip((YY - cy) / ry, -1, 1)))[..., None]
@@ -170,14 +231,15 @@ def empty(name, spec):
     for straw in spec.get("straws", []):
         new, shown = carry_on(new, src, straw)
         moved = np.maximum(moved, shown * gone)
-    if "move" in spec:
-        m = spec["move"]
-        layer = np.dstack([src, 255 * mask([m["shape"]]) * alpha]).clip(0, 255).astype("uint8")
-        mid = (float(np.mean(m["shape"][1::2])), float(np.mean(m["shape"][2::2])))
-        layer = Image.fromarray(layer).rotate(m.get("tilt", 0), Image.BICUBIC, center=mid, translate=tuple(m["by"]))
-        layer = np.asarray(layer, float)
-        new = over(new, layer[..., :3], layer[..., 3] / 255 * 0.92)
-        moved = np.maximum(moved, layer[..., 3] / 255)
+    left = [put_down(src, alpha, m) for m in spec.get("move", [])]
+    if "stick" in spec:
+        left.append(draw_stick(spec["stick"]))
+    if "pearls" in spec:
+        left.append(draw_pearls(spec["pearls"]))
+    for colour, a in left:
+        a = a * area  # nothing pokes out through the side
+        new -= (22 * blur(a, 4) * (1 - a))[..., None]  # a soft shadow on the glass around it
+        new = over(new, colour, a * 0.93)
     if ring is not None:
         front = 0.5 + 0.5 * np.clip((YY - cy) / ry, -1, 1)
         w = spec.get("rimwidth", 1.3)
@@ -186,14 +248,23 @@ def empty(name, spec):
 
     wash = mask(spec.get("wash"), 2) * (1 - keep)
     src = over(src, over(np.repeat(light[..., None], 3, 2), np.array(GLASS, float), 0.6), wash * 0.6)
-    rgb = over(src, new, np.maximum(paint, moved * (1 - keep)))
+    glaze = mask(spec.get("glaze")) * (1 - keep)
+    calm = np.array(GLASS, float) + 22 + np.clip(light - blur(light, 6), -40, 40)[..., None] * 0.4
+    src = over(src, calm, glaze)
+    rgb = over(src, new, np.maximum(np.maximum(paint, gone), moved * (1 - keep)))
+    if "mirror" in spec:
+        cx, cy = spec["mirror"]["about"]
+        px = np.clip(np.rint(2 * cx - XX), 0, SIZE - 1).astype(int)
+        py = np.clip(np.rint(2 * cy - YY), 0, SIZE - 1).astype(int)
+        hidden = mask(spec["mirror"]["shape"]) * (1 - keep)
+        rgb = over(rgb, full[py, px, :3], hidden * 0.85)  # seen through the glass
     out_a = alpha * (1 - gone)
     # Glass that the drink's topping used to hide is part of the glass now.
-    if "clear" in spec:
+    if "clear" in spec or "leaves" in spec:
         out_a = np.maximum(out_a, liquid * (gone > 0) * alpha)
     out_a = np.maximum(out_a, moved)
     out = np.dstack([rgb, out_a * 255]).clip(0, 255).round().astype("uint8")
-    Image.fromarray(out).save(ROOT / f"art/drinks/{name}-sipped.webp", "WEBP", quality=84, method=6)
+    Image.fromarray(out).save(ROOT / f"art/drinks/{name}-drained.webp", "WEBP", quality=84, method=6)
 
 
 def main():

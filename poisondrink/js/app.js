@@ -118,7 +118,7 @@ function drinkButton(id, pos) {
   const poisoned = sipped && r.poisons.includes(pos);
   return `<button class="drink ${sipped ? (poisoned ? 'poisoned' : 'sipped') : ''}" data-action="drink" data-id="${id}" data-pos="${pos}"
       aria-label="${esc(DRINK_NAMES[id])}${sipped ? (poisoned ? ', poisoned' : ', empty') : ''}">
-      <img src="${drinkSrc(id, sipped ? (poisoned ? 'poison' : 'sipped') : '')}" alt="" draggable="false"><span class="hit"></span></button>`;
+      <img src="${drinkSrc(id, sipped ? (poisoned ? 'poison' : 'drained') : '')}" alt="" draggable="false"><span class="hit"></span></button>`;
 }
 
 /** With `order`, the drinks stand as they were before the shuffle, while the flamingo is about to poison them. */
@@ -381,7 +381,7 @@ async function onDrink(el) {
   await sipAnimation(el);
   if (res.outcome === 'safe') {
     // All gone: the glass is empty now.
-    el.querySelector('img').src = drinkSrc(el.dataset.id, 'sipped');
+    el.querySelector('img').src = drinkSrc(el.dataset.id, 'drained');
     el.classList.add('sipped');
     el.setAttribute('aria-label', `${DRINK_NAMES[el.dataset.id]}, empty`);
     shell.toast(`Phew! ${shell.name(r.turn)}'s safe.`, 1700);

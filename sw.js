@@ -10,7 +10,7 @@
 // Art is fetched with `cache: 'no-cache'` too when it goes into the cache, so the browser's own
 // 10-minute copy of an older picture can't end up in a new cache.
 
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `just-random-games-${VERSION}`;
 // The home page and all three games' code. Each game sends its own art list when it's first opened.
 const CORE = [
