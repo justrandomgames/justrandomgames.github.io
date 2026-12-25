@@ -16,6 +16,7 @@ Plain HTML, CSS and JavaScript modules. No build step, no dependencies, no track
 - `<game>/`: each game is its own page, with `js/game.js` (rules, no DOM), `js/app.js` (screens), `js/tutorial.js` (How to play), `game.css` and `art/`.
 - `js/shared/`, `css/`: what the games share. `match.js` has rounds, scoring and tie-breaks; `store.js` the saved players and games; `ui.js` the top bar, pop-ups and tutorial.
 - `sw.js`: offline support. Raise the version in `CACHE` and update the `CORE` list when files change.
+- `assets/share/`: the pictures shown when a link is shared, made by `tools/share/make.py` from `cards.html`. Apps keep them for a long time, so give a changed one a new file name.
 - `docs/PLATFORM.md`: rule decisions for 3 to 6 players, and how even the odds are.
 - `poisondrink/tools/art/`: makes the drink pictures on a Mac, with nothing uploaded. Prompts and seeds are in `prompts.json`; `batch.py` makes the pictures, `poison.py` the poisoned versions and `empty.py` the sipped ones, both from the full picture, so a glass never changes shape. Art is unbranded, with no text or logos.
 
@@ -35,7 +36,7 @@ node --test tests/*.test.js
 
 1. Make a `<game>/` folder like the others (one word: a folder with the same name as another repo in this GitHub account doesn't work, because GitHub Pages sends that address to the other repo), and use `createShell` from `js/shared/ui.js` for the top bar, scores and tutorial.
 2. Add its id to `GAMES` in `js/shared/store.js` and its name to `TITLES` in `js/home.js`.
-3. Add a card to `index.html`, with its images in `assets/<game>/`.
+3. Add a card to `index.html`, with its images in `assets/<game>/`. Make its share picture and copy the `og:` tags from another game.
 4. Add its files to `CORE` in `sw.js`, and tests in `tests/`.
 
 Don't delete `CNAME`; it binds the domain.

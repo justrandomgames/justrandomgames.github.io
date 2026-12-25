@@ -1,0 +1,105 @@
+<!doctype html>
+<!-- The pictures people see when a link to the site is shared. make.py photographs each card at 1200x630.
+     Some apps crop to the middle square, so the title and tagline stay inside the middle 630px. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Share pictures</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { width: 1200px; height: 630px; overflow: hidden; }
+.card { display: none; position: relative; width: 1200px; height: 630px; overflow: hidden; text-align: center; font-family: "Arial Rounded MT Bold", ui-rounded, sans-serif; }
+.card.on { display: block; }
+h1 { position: absolute; left: 0; right: 0; font-weight: 400; line-height: 1; letter-spacing: -0.02em; font-size: 92px; }
+p { position: absolute; left: 0; right: 0; font-size: 35px; line-height: 1.2; }
+.art { position: absolute; display: block; }
+
+/* Home: the cast of all three games, on the site's cream. */
+#home { background: #fff8ef; color: #1f1b24; }
+#home h1 { top: 52px; font-size: 96px; }
+#home h1 span { background: linear-gradient(90deg, #ff4f9a, #2f8cff); -webkit-background-clip: text; color: transparent; }
+#home p { top: 260px; color: #5f5868; }
+#home .ground { position: absolute; left: -900px; width: 3000px; top: 505px; height: 1400px; border-radius: 50%; background: linear-gradient(90deg, #ff4f9a 15%, #2f8cff 85%); }
+
+/* Snack Picker: a board of snacks, with somebody hiding on one. */
+#snack { background: linear-gradient(135deg, #ff4f9a, #2f8cff); color: #fff; }
+#snack h1 { top: 44px; }
+#snack p { top: 152px; }
+.board { position: absolute; left: -46px; top: 232px; display: grid; grid-template-columns: repeat(7, 172px); gap: 14px; }
+.sq { height: 172px; border-radius: 36px; background: linear-gradient(#fbfbfd, #e2e2e8); box-shadow: 0 6px 14px rgba(30, 20, 60, 0.25); display: grid; place-items: center; }
+.sq img { width: 142px; }
+.sq.hider { background: #ffc531; box-shadow: 0 0 0 9px #fff, 0 14px 30px rgba(30, 20, 60, 0.45); transform: rotate(-6deg) scale(1.1); z-index: 1; }
+.sq.hider svg { width: 124px; fill: #1c1c1e; }
+
+/* Poison Drink: the pool bar. */
+#poison { background: linear-gradient(#ffe3ef 0, #ffb3d3 440px); color: #4b1040; }
+#poison .canopy { position: absolute; left: 0; top: -40px; width: 1200px; display: grid; grid-template-columns: repeat(10, 1fr); filter: drop-shadow(0 8px 8px rgba(75, 16, 64, 0.25)); }
+#poison .canopy i { height: 140px; border-radius: 0 0 60px 60px; background: linear-gradient(#fff, #ffe9f2); }
+#poison .canopy i:nth-child(odd) { background: linear-gradient(#ff4f9a, #ec3a86); }
+#poison .counter { position: absolute; left: 318px; top: 486px; width: 900px; height: 176px; background: url(../../poisondrink/art/bar.webp) center / 100% 100%; filter: drop-shadow(0 12px 14px rgba(0, 50, 60, 0.45)); }
+#poison .pool { position: absolute; left: 0; right: 0; top: 452px; bottom: 0; background: url(../../poisondrink/art/pool.webp) center / 1200px auto; }
+#poison h1 { top: 134px; }
+#poison p { top: 238px; }
+
+/* Meal Survivor: five on the table, one on the way out. */
+#meal { background: radial-gradient(110% 120% at 50% 10%, #3fae5c, #1f7a3c 60%, #14431f); color: #fff; }
+#meal h1 { top: 56px; }
+#meal p { top: 166px; }
+.table { position: absolute; left: 40px; right: 40px; top: 344px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+.plate { height: 216px; border-radius: 40px; background: linear-gradient(#fff8ee, #f1e6d6); box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18), 0 14px 26px rgba(0, 0, 0, 0.28); display: grid; place-items: center; }
+.plate img { width: 184px; }
+.plate.gone { background: rgba(0, 0, 0, 0.16); border: 6px dashed rgba(255, 255, 255, 0.55); box-shadow: none; }
+</style>
+
+<div class="card" id="home">
+  <h1>Just <span>Random</span><br>Games</h1>
+  <p>Party games for 2 to 6 players</p>
+  <div class="ground"></div>
+  <img class="art" style="left:22px;  top:358px; width:206px; transform:rotate(-14deg)" src="../../snackpicker/art/candy/swirl-lollipop.webp">
+  <img class="art" style="left:200px; top:328px; width:256px" src="../../mealsurvivor/art/items/cat.webp">
+  <img class="art" style="left:448px; top:326px; width:304px" src="../../poisondrink/art/flamingo-smug.webp">
+  <img class="art" style="left:744px; top:328px; width:256px" src="../../mealsurvivor/art/items/dog.webp">
+  <img class="art" style="left:946px; top:318px; width:264px" src="../../poisondrink/art/drinks/pineapple.webp">
+</div>
+
+<div class="card" id="snack">
+  <h1>Snack Picker</h1>
+  <p>Hide on a snack. Don’t pick theirs.</p>
+  <div class="board"></div>
+</div>
+
+<div class="card" id="poison">
+  <div class="pool"></div>
+  <div class="canopy"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="counter"></div>
+  <h1>Poison Drink</h1>
+  <p>The flamingo poisoned the drinks</p>
+  <img class="art" style="left:14px;  top:290px; width:326px" src="../../poisondrink/art/flamingo-smug.webp">
+  <img class="art" style="left:372px; top:304px; width:270px" src="../../poisondrink/art/drinks/blue.webp">
+  <img class="art" style="left:540px; top:304px; width:270px; filter:drop-shadow(0 0 18px rgba(180,60,255,.9))" src="../../poisondrink/art/drinks/lime-poison.webp">
+  <img class="art" style="left:716px; top:304px; width:270px" src="../../poisondrink/art/drinks/sunset.webp">
+  <img class="art" style="left:884px; top:304px; width:270px" src="../../poisondrink/art/drinks/watermelon.webp">
+</div>
+
+<div class="card" id="meal">
+  <h1>Meal Survivor</h1>
+  <p>Pick one. Hope it survives.</p>
+  <div class="table">
+    <div class="plate"><img src="../../mealsurvivor/art/items/taco-crunchy.webp"></div>
+    <div class="plate"><img src="../../mealsurvivor/art/items/cat.webp"></div>
+    <div class="plate"><img src="../../mealsurvivor/art/items/burger.webp"></div>
+    <div class="plate gone"></div>
+    <div class="plate"><img src="../../mealsurvivor/art/items/dog.webp"></div>
+  </div>
+  <img class="art" style="left:764px; top:214px; width:256px; transform:rotate(38deg); filter:drop-shadow(0 16px 14px rgba(0,0,0,.35))" src="../../mealsurvivor/art/items/goat.webp">
+</div>
+
+<script>
+const SNACKS = ['fruit/strawberry', 'cookies/chocolate-chip', 'cheese/cheddar', '', 'candy/swirl-lollipop', 'crackers/pretzel-twist', 'fruit/watermelon',
+  'breads/croissant', 'candy/gummy-bear', 'fruit/kiwi', 'cookies/iced-star', 'fruit/banana', 'candy/peppermint', 'cheese/swiss'];
+const GHOST = 'M128,24a96.11,96.11,0,0,0-96,96v96a8,8,0,0,0,13.07,6.19l24.26-19.85L93.6,222.19a8,8,0,0,0,10.13,0L128,202.34l24.27,19.85a8,8,0,0,0,10.13,0l24.27-19.85,24.26,19.85A8,8,0,0,0,224,216V120A96.11,96.11,0,0,0,128,24ZM100,128a12,12,0,1,1,12-12A12,12,0,0,1,100,128Zm56,0a12,12,0,1,1,12-12A12,12,0,0,1,156,128Z';
+document.querySelector('.board').innerHTML = SNACKS.map((s) => s
+  ? `<div class="sq"><img src="../../snackpicker/art/${s}.webp"></div>`
+  : `<div class="sq hider"><svg viewBox="0 0 256 256"><path d="${GHOST}"/></svg></div>`).join('');
+document.getElementById(location.hash.slice(1) || 'home').classList.add('on');
+</script>
+</html>
