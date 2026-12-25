@@ -15,7 +15,7 @@ export const tutorial = (n) => {
       text: `Everybody closes their eyes and counts to five out loud. A sneaky flamingo poisons ${poisoned}, and then they all get shuffled. Nobody knows which!`,
     },
     {
-      art: pic(drinkSrc('pineapple')) + pic(drinkSrc('lime', 'empty')) + pic(drinkSrc('pink')),
+      art: pic(drinkSrc('pineapple')) + pic(drinkSrc('lime', 'sipped')) + pic(drinkSrc('pink')),
       title: 'Take turns sipping',
       text: 'Tap a drink to sip it. If it’s safe, the glass is empty and it’s the next player’s turn.',
     },

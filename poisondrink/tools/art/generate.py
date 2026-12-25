@@ -6,7 +6,8 @@
                                                     # record the seed in prompts.json)
 
 1. Generate with FLUX.1-schnell (Apache-2.0) through mflux, 4-bit, 4 steps.
-   (Poisoned drinks aren't generated here: tools/art/poison.py lays a generated fizz over the safe drink.)
+   (Poisoned drinks aren't generated here: tools/art/poison.py lays a generated fizz over the safe drink.
+    Nor are sipped ones: tools/art/empty.py takes the drink out of the full picture.)
 2. Cut out with Apple Vision (tools/art/cutout, compiled from cutout.swift), unless "cut" is false.
 3. Trim, fit and save WebP with transparency. "retouch" boxes (in the output picture) are blurred, for
    marks that look like lettering or a logo. Remeasure them after a reseed. "fill_holes" fills holes the cutout punched through a
@@ -98,7 +99,7 @@ def make(key, spec, styles, seed):
     raw = generate(key, spec, styles, seed)
     img = cut(raw) if spec.get("cut", True) else Image.open(raw).convert("RGB")
     img = fit(img, spec)
-    if spec.get("flip"):  # mirrored, so an empty glass's handle is on the same side as the full one's
+    if spec.get("flip"):  # mirrored
         img = ImageOps.mirror(img)
     if spec.get("fill_holes"):  # solid objects only; the drinks' clear glass should stay see-through
         from fill_holes import fill_holes  # needs scipy, which only this step uses

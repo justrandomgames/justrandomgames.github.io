@@ -17,7 +17,7 @@ Plain HTML, CSS and JavaScript modules. No build step, no dependencies, no track
 - `js/shared/`, `css/`: what the games share. `match.js` has rounds, scoring and tie-breaks; `store.js` the saved players and games; `ui.js` the top bar, pop-ups and tutorial.
 - `sw.js`: offline support. Raise the version in `CACHE` and update the `CORE` list when files change.
 - `docs/PLATFORM.md`: rule decisions for 3 to 6 players, and how even the odds are.
-- `poisondrink/tools/art/`: makes the drink pictures on a Mac, with nothing uploaded. Prompts and seeds are in `prompts.json`; `batch.py` makes the pictures, `poison.py` the poisoned versions. Art is unbranded, with no text or logos.
+- `poisondrink/tools/art/`: makes the drink pictures on a Mac, with nothing uploaded. Prompts and seeds are in `prompts.json`; `batch.py` makes the pictures, `poison.py` the poisoned versions and `empty.py` the sipped ones, both from the full picture, so a glass never changes shape. Art is unbranded, with no text or logos.
 
 ## Run locally
 
