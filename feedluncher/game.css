@@ -1,0 +1,180 @@
+/* Tokens, buttons, covers and pop-ups are in ../css/base.css. */
+:root {
+  --bg: #1c0508;
+  --bg-2: #3a0a10;
+  --text-dim: #d9b3b3;
+  --banner: #5a1a20;
+  --cover: #5a1118;
+  --red: #ff2d20;
+}
+.btn-red { background: linear-gradient(#ff5a45, #d81e12); color: #fff; }
+
+/* The room. Every screen paints it, or Safari leaves the strip behind the clock in the last cover's colour. */
+.title-screen, .feed, .full-screen, .screen.results { background: radial-gradient(120% 80% at 50% 0%, var(--bg-2), var(--bg) 70%); }
+
+/* ---------- The sphere: plain, red and glowing. The glow does all the acting. ---------- */
+.sphere {
+  --d: 120px;
+  display: block;
+  flex: none;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 27%, rgba(255, 240, 225, 0.95) 0, rgba(255, 190, 160, 0.55) 9%, transparent 24%),
+    radial-gradient(circle at 72% 82%, rgba(255, 120, 70, 0.55), transparent 34%),
+    radial-gradient(circle at 40% 35%, #ff6a4d 0, #ff2d20 34%, #c40d10 66%, #6d0208 100%);
+  box-shadow:
+    0 0 calc(var(--d) * 0.14) rgba(255, 90, 60, 0.85),
+    0 0 calc(var(--d) * 0.45) rgba(255, 45, 32, 0.6),
+    0 0 calc(var(--d) * 0.95) rgba(255, 30, 20, 0.32);
+}
+/* Full: the glow goes out. */
+.sphere.full {
+  background:
+    radial-gradient(circle at 34% 27%, rgba(255, 200, 190, 0.32) 0, transparent 20%),
+    radial-gradient(circle at 40% 35%, #7a1518 0, #4d090d 45%, #1f0204 100%);
+  box-shadow: 0 calc(var(--d) * 0.06) calc(var(--d) * 0.16) rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- The text bubble, with its tail pointing down at the sphere ---------- */
+.bubble {
+  position: relative;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 7px 20px;
+  border-radius: 24px;
+  background: #f2f2f7;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 22px;
+  height: 11px;
+  margin-left: -11px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.typing { display: flex; gap: 7px; }
+.typing i { width: 11px; height: 11px; border-radius: 50%; background: #8e8e93; animation: typing 1s infinite; }
+.typing i:nth-child(2) { animation-delay: 0.15s; }
+.typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing { 0%, 60%, 100% { transform: none; opacity: 0.5; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+/* ---------- Title ---------- */
+.title-screen { align-items: center; gap: 8px; padding-bottom: calc(var(--safe-bottom) + 28px); }
+.game-title { margin: 8px 0 0; font-size: clamp(40px, 13vw, 64px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; perspective: 700px; }
+.game-title span { display: inline-block; }
+.title-screen .stage { flex: 1; min-height: 0; width: 100%; position: relative; display: grid; place-items: center; container-type: size; }
+.title-screen .sphere { --d: min(52cqw, 52cqh, 300px); }
+.title-screen .btn { min-width: 200px; }
+.food { position: absolute; left: 50%; top: 50%; width: min(27cqw, 24cqh, 130px); opacity: 0; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
+/* Reduced motion: the food sits in a ring round the sphere. */
+.stage.still .food { --a: calc(var(--i) * 45deg - 90deg); opacity: 1; width: min(20cqw, 17cqh, 100px); transform: translate(-50%, -50%) translate(calc(cos(var(--a)) * min(39cqw, 260px)), calc(sin(var(--a)) * min(41cqh, 260px))); }
+
+/* ---------- Feeding ---------- */
+/* fitToKeyboard() sets the height and top, so everything stays above the phone's keyboard. */
+.feed {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  gap: 7px;
+  padding-bottom: 8px;
+  padding-top: calc(var(--safe-top) + var(--nav-space) - 2px);
+}
+body:has(.feed) .topnav { transform: translateY(var(--vv-top, 0)); }
+.row { flex: none; list-style: none; margin: 0 auto; padding: 0; width: 100%; max-width: 560px; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
+.row li { min-width: 0; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 0 6px; padding: 3px 2px; border-radius: 12px; border: 2px solid transparent; opacity: 0.75; }
+.row li.active { opacity: 1; border-color: var(--pc); background: rgba(255, 255, 255, 0.07); }
+.row .sphere { --d: 15px; }
+.row strong { font-size: 16px; line-height: 1; font-variant-numeric: tabular-nums; }
+.row li > span:last-child { grid-column: 1 / -1; max-width: 100%; justify-self: center; font-size: 11.5px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bubble-area { flex: none; height: 56px; display: grid; justify-items: center; align-items: start; container-type: inline-size; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.bubble-area .bubble { min-width: 84px; }
+.bubble-area .order, .bubble-area .right { white-space: nowrap; font-size: min(30px, calc((100cqw - 44px) / (var(--len) * 0.6))); }
+.bubble-area .note { font-size: 20px; }
+.bubble-area .wrong { font-size: 17px; }
+.ball-area { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
+.ball-area .sphere { --d: min(82cqh, 62cqw, 280px); }
+.clock { flex: none; width: 100%; max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+.clock-num { width: 26px; text-align: right; font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.clock-bar { flex: 1; height: 9px; border-radius: 9px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.clock-bar i { display: block; height: 100%; border-radius: 9px; background: #fff; transform-origin: 0 50%; }
+.clock.low .clock-num { color: var(--gold); }
+.clock.low .clock-bar i { background: var(--gold); }
+.entry { flex: none; width: 100%; max-width: 560px; margin: 0 auto; display: flex; gap: 8px; }
+.entry-box { flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 2px solid transparent; border-radius: 24px; background: #fff; color: var(--ink); font: inherit; font-size: 20px; font-weight: 600; -webkit-appearance: none; appearance: none; }
+.entry-box:focus { outline: none; border-color: var(--pc); }
+.entry-go { min-height: 48px; padding: 0 20px; font-size: 18px; background: linear-gradient(#ff5a45, #d81e12); color: #fff; box-shadow: none; }
+.flying-word { position: fixed; z-index: 20; white-space: nowrap; font-size: 20px; font-weight: 700; pointer-events: none; }
+/* A phone on its side with the keyboard up: only the order, the sphere, the clock and the box. */
+body.feed-short:has(.feed) .topnav { display: none; }
+.feed.short { padding-top: 6px; gap: 4px; }
+.feed.short .row { display: none; }
+.feed.short .bubble-area { height: 50px; }
+.feed.short .bubble { min-height: 38px; padding-block: 4px; }
+.feed.short .menu-btn { height: 24px; }
+@media (max-width: 350px) { .entry-go { padding: 0 14px; } }
+
+/* ---------- Covers: a phone on its side has to reach the button, even with six names on the screen ---------- */
+.cover { justify-content: safe center; overflow-y: auto; }
+@media (max-height: 420px) {
+  .cover { gap: 8px; }
+  .cover .tile { --s: 48px; margin: 0; }
+  .cover h1 { font-size: 28px; max-width: none; }
+  .cover p { font-size: 17px; max-width: 60ch; }
+  .cover .btn { margin-top: 4px; min-height: 44px; padding-block: 10px; }
+  .title-screen { padding-bottom: 12px; }
+  .game-title { font-size: 34px; margin: 0; }
+  .title-screen .btn { min-height: 44px; padding-block: 10px; }
+}
+
+/* ---------- Full ---------- */
+.full-screen { align-items: center; justify-content: safe center; text-align: center; gap: 14px; overflow-y: auto; }
+.full-screen .sphere { --d: min(48vw, 30dvh, 220px); margin: 4px 0 8px; }
+.full-screen h1 { margin: 0; font-size: clamp(28px, 8vw, 40px); font-weight: 800; line-height: 1.1; }
+.full-screen p { margin: 0; font-size: 21px; }
+.full-screen .btn { margin-top: 10px; }
+
+/* ---------- Results ---------- */
+.screen.results { padding-bottom: calc(var(--safe-bottom) + 10px); overflow: hidden; gap: 8px; }
+.results-list { flex: 1; min-height: 0; width: 100%; overflow-y: auto; display: grid; justify-items: center; align-content: safe center; gap: 8px; padding: 6px 2px 12px; }
+.results-list > .tile { --s: 84px; }
+.cards { list-style: none; width: 100%; max-width: 480px; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.card { padding: 10px 12px 12px; border-radius: 18px; background: rgba(255, 255, 255, 0.07); border-left: 6px solid var(--pc); text-align: left; }
+.card-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 18px; }
+.card-top strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-top .tile { --s: 32px; }
+.card-score { font-weight: 800; }
+.results .card-hunger { margin: 6px 0; font-size: 15px; }
+.lunches { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.lunches li { padding: 3px 9px; border-radius: 999px; font-size: 14px; font-weight: 600; background: rgba(255, 255, 255, 0.1); }
+.lunches li::before { margin-right: 5px; font-weight: 800; }
+.lunches .got::before { content: "✓"; color: #6ee08c; }
+.lunches .missed { color: var(--text-dim); }
+.lunches .missed::before { content: "✕"; color: #ff8a80; }
+
+/* ---------- How to play ---------- */
+.howto { display: grid; justify-items: center; gap: 12px; }
+.howto .bubble { min-height: 34px; padding: 4px 16px; font-size: 21px; }
+.howto .sphere { --d: 62px; }
+.howto-type { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+.howto-box { width: 130px; padding: 10px 16px; border-radius: 22px; background: #fff; color: var(--ink); text-align: left; font-size: 19px; }
+.howto-go { padding: 11px 16px; border-radius: 22px; background: linear-gradient(#ff5a45, #d81e12); color: #fff; font-size: 17px; }
+
+@media (max-height: 600px) {
+  .full-screen { gap: 8px; }
+  .full-screen .sphere { --d: min(24dvh, 40vw); margin: 0; }
+  .full-screen .btn { margin-top: 4px; }
+  .results-list > .tile { --s: 60px; }
+}

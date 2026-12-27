@@ -6,7 +6,7 @@ import { MIN_PLAYERS, MAX_PLAYERS } from './shared/match.js';
 import { GAMES, NAME_MAX, loadPlayers, savePlayers, namedPlayers, samePlayers, loadGame, saveGame } from './shared/store.js';
 import { esc, tile, listNames } from './shared/ui.js';
 
-const TITLES = { 'snack-picker': 'Snack Picker', 'poison-drink': 'Poison Drink', 'meal-survivor': 'Meal Survivor' };
+const TITLES = { 'snack-picker': 'Snack Picker', 'poison-drink': 'Poison Drink', 'meal-survivor': 'Meal Survivor', 'feed-luncher': 'Feed Luncher' };
 const playersEl = document.getElementById('players');
 const gamesEl = document.getElementById('games');
 const partyEl = document.getElementById('party');

@@ -12,7 +12,7 @@
 
 const VERSION = 'v3';
 const CACHE = `just-random-games-${VERSION}`;
-// The home page and all three games' code. Each game sends its own art list when it's first opened.
+// The home page and all the games' code. Each game sends its own art list when it's first opened.
 const CORE = [
   './',
   'index.html',
@@ -20,7 +20,7 @@ const CORE = [
   'favicon.svg',
   'css/players.css',
   'css/base.css',
-  'assets/site.css?v=4',
+  'assets/site.css?v=5',
   'js/home.js',
   'js/shared/match.js',
   'js/shared/store.js',
@@ -51,6 +51,18 @@ const CORE = [
   'mealsurvivor/js/game.js',
   'mealsurvivor/js/items.js',
   'mealsurvivor/js/tutorial.js',
+  'feedluncher/',
+  'feedluncher/index.html',
+  'feedluncher/game.css',
+  'feedluncher/js/app.js',
+  'feedluncher/js/game.js',
+  'feedluncher/js/lunches.js',
+  'feedluncher/js/sphere.js',
+  'feedluncher/js/tutorial.js',
+  'assets/feed-luncher/sphere.svg',
+  'snackpicker/art/crackers/cheese-square.webp',
+  'snackpicker/art/fruit/watermelon.webp',
+  'mealsurvivor/art/items/burger.webp',
   'assets/meal-survivor/cat.webp',
   'assets/meal-survivor/dog.webp',
   'assets/meal-survivor/pizza.webp',

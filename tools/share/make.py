@@ -6,6 +6,7 @@ Apps keep these pictures for a long time, so give a changed one a new file name.
 """
 import os
 import subprocess
+import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -15,7 +16,8 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "assets" / "share"
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-CARDS = {"home": "home", "snack": "snack-picker", "poison": "poison-drink", "meal": "meal-survivor"}
+CARDS = {"home": "home", "snack": "snack-picker", "poison": "poison-drink", "meal": "meal-survivor",
+         "feed": "feed-luncher"}
 
 
 def make(card, name):
@@ -36,5 +38,6 @@ def make(card, name):
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(2) as pool:
-        for line in pool.map(make, CARDS, CARDS.values()):
+        names = sys.argv[1:] or list(CARDS)  # python3 tools/share/make.py feed makes just that one
+        for line in pool.map(make, names, [CARDS[n] for n in names]):
             print(line)

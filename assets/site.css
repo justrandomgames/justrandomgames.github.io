@@ -308,6 +308,11 @@ a { color: inherit; }
 .card__art--meal { background: radial-gradient(120% 120% at 50% 20%, #4cc46a, #1f7a3c 70%, #14231a); }
 .card__art--meal .tile { background: #fff8ee; }
 
+/* Feed Luncher: the very dark red room, lit by the sphere. */
+.card__art--feed { background: radial-gradient(90% 110% at 38% 50%, #a3150f, #4a0a0e 60%, #1c0508); }
+.card__art--feed .tile:nth-child(2) { background: #26070b; }
+.card__art--feed .tile:nth-child(2) img { width: 100%; }
+
 /* ---------- Footer ---------- */
 
 .footer {

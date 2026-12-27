@@ -4,7 +4,7 @@
 import { MIN_PLAYERS, MAX_PLAYERS } from './match.js';
 import { ICON_NAMES } from './icons.js';
 
-export const GAMES = ['snack-picker', 'poison-drink', 'meal-survivor'];
+export const GAMES = ['snack-picker', 'poison-drink', 'meal-survivor', 'feed-luncher'];
 export const NAME_MAX = 12;
 
 const PLAYERS = 'jrg:players:v1';
