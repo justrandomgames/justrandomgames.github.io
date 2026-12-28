@@ -5,7 +5,7 @@
 - **Snack Picker**: hide on a snack, then don't pick anyone else's.
 - **Poison Drink**: a flamingo has poisoned some of the drinks. Take turns sipping.
 - **Meal Survivor**: pick a food or an animal and hope it isn't knocked out.
-- **Feed Luncher**: your sphere texts its lunch orders backwards. Type them forwards until it's full.
+- **Feed Luncher**: your sphere won't say what it's hungry for. Launch a food, hope it's the right one, and keep going until it's full.
 
 Every game has a How to play guide you can open at any time without losing your place.
 

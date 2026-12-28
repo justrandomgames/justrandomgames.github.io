@@ -82,49 +82,74 @@
 .stage.still .food { --a: calc(var(--i) * 45deg - 90deg); opacity: 1; width: min(20cqw, 17cqh, 100px); transform: translate(-50%, -50%) translate(calc(cos(var(--a)) * min(39cqw, 260px)), calc(sin(var(--a)) * min(41cqh, 260px))); }
 
 /* ---------- Feeding ---------- */
-/* fitToKeyboard() sets the height and top, so everything stays above the phone's keyboard. */
-.feed {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  gap: 7px;
-  padding-bottom: 8px;
-  padding-top: calc(var(--safe-top) + var(--nav-space) - 2px);
-}
-body:has(.feed) .topnav { transform: translateY(var(--vv-top, 0)); }
+.feed { gap: 8px; }
 .row { flex: none; list-style: none; margin: 0 auto; padding: 0; width: 100%; max-width: 560px; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
 .row li { min-width: 0; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 0 6px; padding: 3px 2px; border-radius: 12px; border: 2px solid transparent; opacity: 0.75; }
 .row li.active { opacity: 1; border-color: var(--pc); background: rgba(255, 255, 255, 0.07); }
 .row .sphere { --d: 15px; }
 .row strong { font-size: 16px; line-height: 1; font-variant-numeric: tabular-nums; }
 .row li > span:last-child { grid-column: 1 / -1; max-width: 100%; justify-self: center; font-size: 11.5px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bubble-area { flex: none; height: 56px; display: grid; justify-items: center; align-items: start; container-type: inline-size; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.bubble-area .bubble { min-width: 84px; }
-.bubble-area .order, .bubble-area .right { white-space: nowrap; font-size: min(30px, calc((100cqw - 44px) / (var(--len) * 0.6))); }
-.bubble-area .note { font-size: 20px; }
-.bubble-area .wrong { font-size: 17px; }
+.bubble-area { flex: none; height: 58px; display: grid; justify-items: center; align-items: start; }
+.bubble-area .bubble { min-width: 84px; white-space: nowrap; }
+.bubble-area .order { animation: pop-in 0.25s cubic-bezier(0.2, 1.4, 0.4, 1); }
 .ball-area { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
-.ball-area .sphere { --d: min(82cqh, 62cqw, 280px); }
-.clock { flex: none; width: 100%; max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
-.clock-num { width: 26px; text-align: right; font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.clock-bar { flex: 1; height: 9px; border-radius: 9px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
-.clock-bar i { display: block; height: 100%; border-radius: 9px; background: #fff; transform-origin: 0 50%; }
-.clock.low .clock-num { color: var(--gold); }
-.clock.low .clock-bar i { background: var(--gold); }
-.entry { flex: none; width: 100%; max-width: 560px; margin: 0 auto; display: flex; gap: 8px; }
-.entry-box { flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 2px solid transparent; border-radius: 24px; background: #fff; color: var(--ink); font: inherit; font-size: 20px; font-weight: 600; -webkit-appearance: none; appearance: none; }
-.entry-box:focus { outline: none; border-color: var(--pc); }
-.entry-go { min-height: 48px; padding: 0 20px; font-size: 18px; background: linear-gradient(#ff5a45, #d81e12); color: #fff; box-shadow: none; }
-.flying-word { position: fixed; z-index: 20; white-space: nowrap; font-size: 20px; font-weight: 700; pointer-events: none; }
-/* A phone on its side with the keyboard up: only the order, the sphere, the clock and the box. */
-body.feed-short:has(.feed) .topnav { display: none; }
-.feed.short { padding-top: 6px; gap: 4px; }
-.feed.short .row { display: none; }
-.feed.short .bubble-area { height: 50px; }
-.feed.short .bubble { min-height: 38px; padding-block: 4px; }
-.feed.short .menu-btn { height: 24px; }
-@media (max-width: 350px) { .entry-go { padding: 0 14px; } }
+.ball-area .sphere { --d: min(78cqh, 62cqw, 280px); }
+.prompt { flex: none; width: 100%; max-width: 560px; min-height: 46px; margin: 0 auto; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+.prompt p { grid-column: 2; margin: 0; text-align: center; font-size: 19px; font-weight: 700; line-height: 1.2; } /* room for two lines, so a long name can't move the sphere */
+.prompt strong { color: var(--pc); }
+.tray { flex: none; width: 100%; max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 8px; }
+
+/* A food to choose. */
+.choice {
+  position: relative;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 3px solid transparent;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  transition: opacity 0.2s, transform 0.12s;
+}
+.choice img { display: block; width: min(100%, 104px, 15dvh); aspect-ratio: 1; object-fit: contain; }
+.choice img + span { min-height: 2.3em; display: grid; place-items: center; }
+button.choice:active { transform: scale(0.95); }
+.choice:disabled { opacity: 1; }
+.waiting .choice { opacity: 0; }
+.taken { border-color: var(--pc); }
+.taken .tile { --s: 30px; position: absolute; top: -6px; right: -4px; box-shadow: 0 0 0 3px var(--pc); }
+.revealed .choice { opacity: 0.35; }
+.choice.wanted { opacity: 1; background: rgba(255, 255, 255, 0.2); border-color: var(--gold); }
+.revealed .taken.wanted { border-color: var(--pc); }
+.flying { position: fixed; z-index: 20; pointer-events: none; }
+
+/* The smallest phones, where six tied players need two rows of foods. */
+@media (max-height: 520px) {
+  .feed { gap: 5px; }
+  .bubble-area { height: 52px; }
+  .bubble-area .bubble { min-height: 40px; padding-block: 4px; font-size: 24px; }
+  .prompt { min-height: 36px; }
+  .prompt p { font-size: 15px; }
+  .choice { padding: 3px 2px; gap: 2px; border-width: 2px; border-radius: 14px; font-size: 12px; }
+  .choice img { width: min(100%, 10dvh); }
+}
+/* A phone on its side: the sphere on the left, the foods in one row on the right. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .feed { display: grid; grid-template: auto 1fr auto auto 1fr / minmax(0, 1fr) minmax(0, 2fr); gap: 2px 16px; padding-bottom: calc(var(--safe-bottom) + 6px); }
+  .row { grid-area: 1 / 1 / 2 / 3; }
+  .bubble-area { grid-area: 2 / 1 / 3 / 2; }
+  .ball-area { grid-area: 3 / 1 / 6 / 2; }
+  .prompt { grid-area: 3 / 2; }
+  .tray { grid-area: 4 / 2; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .choice img { width: min(100%, 16dvh); }
+}
 
 /* ---------- Covers: a phone on its side has to reach the button, even with six names on the screen ---------- */
 .cover { justify-content: safe center; overflow-y: auto; }
@@ -168,13 +193,19 @@ body.feed-short:has(.feed) .topnav { display: none; }
 .howto { display: grid; justify-items: center; gap: 12px; }
 .howto .bubble { min-height: 34px; padding: 4px 16px; font-size: 21px; }
 .howto .sphere { --d: 62px; }
-.howto-type { display: flex; gap: 8px; align-items: center; font-weight: 700; }
-.howto-box { width: 130px; padding: 10px 16px; border-radius: 22px; background: #fff; color: var(--ink); text-align: left; font-size: 19px; }
-.howto-go { padding: 11px 16px; border-radius: 22px; background: linear-gradient(#ff5a45, #d81e12); color: #fff; font-size: 17px; }
+.tutorial-art .choice { flex: 0 1 88px; font-size: 13px; }
+.tutorial-art .choice img { width: 64px; }
 
 @media (max-height: 600px) {
   .full-screen { gap: 8px; }
   .full-screen .sphere { --d: min(24dvh, 40vw); margin: 0; }
   .full-screen .btn { margin-top: 4px; }
   .results-list > .tile { --s: 60px; }
+}
+@media (max-height: 420px) {
+  .full-screen { gap: 5px; }
+  .full-screen .sphere { --d: 34px; margin: 0; }
+  .full-screen h1 { font-size: 24px; }
+  .full-screen p { font-size: 17px; }
+  .full-screen .btn { margin-top: 2px; min-height: 44px; padding-block: 8px; }
 }

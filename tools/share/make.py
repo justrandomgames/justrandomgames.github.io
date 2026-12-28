@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "assets" / "share"
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 CARDS = {"home": "home", "snack": "snack-picker", "poison": "poison-drink", "meal": "meal-survivor",
-         "feed": "feed-luncher"}
+         "feed": "feed-luncher-2"}
 
 
 def make(card, name):

@@ -1,32 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../feedluncher/js/game.js';
-import { LUNCHES, TITLE_FOOD } from '../feedluncher/js/lunches.js';
 import { existsSync } from 'node:fs';
-import { seeded, people, COUNTS, viaJson } from './helpers.js';
+import * as G from '../feedluncher/js/game.js';
+import { LUNCHES, TITLE_FOOD, picture } from '../feedluncher/js/lunches.js';
+import { seeded, people, COUNTS, near, viaJson } from './helpers.js';
 
-const ALL = Object.values(LUNCHES).flat();
-const levelOf = (l) => Object.keys(LUNCHES).find((k) => LUNCHES[k].includes(l));
 const runs = (n, count = 300) => Array.from({ length: count }, (_, i) => G.newMatch(seeded(i * 31 + n), people(n)));
+const wrong = ({ foods, wants }) => foods.find((f) => f !== wants);
 
-/** Plays every normal turn. right(seat, order) says whether an answer is right. */
+/** Plays every normal turn. right(seat, order) says whether a guess is right. */
 function playTurns(match, right, rng = seeded(5), each = () => {}) {
   let m = G.play(match);
   each(m);
   for (;;) {
+    const order = m.stage === 'feeding' && G.currentOrder(m);
     if (m.stage === 'ready') m = G.startFeeding(m);
-    else if (m.stage === 'feeding') m = G.answer(m, right(m.seat, m.answers[m.seat].length) ? G.currentLunch(m) : 'nope', rng);
+    else if (order) m = G.launch(m, right(m.seat, m.launched[m.seat].length) ? order.wants : wrong(order));
     else if (m.stage === 'full') m = G.next(m, rng);
     else return m;
     each(m);
   }
 }
-const bonusAnswer = (m, ok, ms, rng = seeded(9)) => {
-  const s = G.startFeeding(m);
-  return G.answer({ ...s, clock: G.CLOCK - ms }, ok ? G.currentLunch(s) : 'nope', rng);
-};
 /** Everyone level after the normal turns. */
-const tiedMatch = (n, seed = 3) => playTurns(G.newMatch(seeded(seed), people(n)), (_, k) => k < 5);
+const tiedMatch = (n, seed = 3) => playTurns(G.newMatch(seeded(seed), people(n)), (_, k) => k < 2, seeded(seed));
+
+/** A whole game with every choice made by `choose(foods still free)`. */
+function playOut(rng, n, choose) {
+  let m = G.play(G.newMatch(rng, people(n)));
+  while (m.stage !== 'finished') {
+    if (m.stage === 'feeding') m = G.launch(m, choose(G.currentOrder(m).foods));
+    else if (m.stage === 'bonus') m = G.pick(m, choose(m.bonus.foods.filter((f) => !m.bonus.picks.includes(f))));
+    else m = m.stage === 'full' ? G.next(m, rng) : G.startFeeding(m);
+  }
+  return m;
+}
 
 test('hunger is 6 to 10, and different for everyone with 2 to 5 players', () => {
   for (const n of COUNTS) {
@@ -40,62 +47,59 @@ test('hunger is 6 to 10, and different for everyone with 2 to 5 players', () => 
   }
 });
 
-test('with 6 players no seat is likelier to be the hungriest', () => {
-  const total = Array(6).fill(0);
-  for (const { hunger } of runs(6, 6000)) hunger.forEach((h, s) => { total[s] += h; });
-  total.forEach((t) => assert.ok(Math.abs(t / 6000 - 8) < 0.08, `average hunger ${t / 6000}`));
-});
-
-test('no lunch repeats in a game, and there is always a fresh bonus round left', () => {
+test('every order offers three foods and wants one of them, with no food twice in a turn', () => {
   for (const n of COUNTS) {
-    for (const m of runs(n)) {
-      const had = m.orders.flat();
-      assert.equal(new Set(had).size, had.length);
-      const end = playTurns(m, (_, k) => k < 5);
-      assert.equal(end.stage, 'bonusReady');
-      assert.equal(end.bonus.orders.length, n);
-      assert.ok(end.bonus.orders.every((l) => !had.includes(l)));
-    }
-  }
-});
-
-test('every player gets 3 short, 3 medium, then long orders', () => {
-  for (const n of COUNTS) {
-    for (const m of runs(n, 50)) {
+    for (const m of runs(n, 100)) {
       m.orders.forEach((list, s) => {
         assert.equal(list.length, m.hunger[s]);
-        assert.deepEqual(list.map(levelOf), list.map((_, k) => (k < 3 ? 'short' : k < 6 ? 'medium' : 'long')));
+        list.forEach((o) => { assert.equal(o.foods.length, 3); assert.ok(o.foods.includes(o.wants)); });
+        const offered = list.flatMap((o) => o.foods);
+        assert.equal(new Set(offered).size, offered.length);
       });
     }
   }
 });
 
-test('capitals and spaces are ignored; a missing letter is wrong', () => {
-  assert.equal(G.backwards('cheese crackers'), 'srekcarc eseehc');
-  for (const ok of ['cheese crackers', 'Cheese Crackers', 'CHEESECRACKERS', ' cheese  crackers ', 'cheese. crackers']) assert.ok(G.isRight(ok, 'cheese crackers'), ok);
-  for (const no of ['cheese cracker', 'chese crackers', 'crackers cheese', 'srekcarc eseehc', '', '   ']) assert.ok(!G.isRight(no, 'cheese crackers'), no);
+test('each of the three foods is wanted equally often', () => {
+  const count = [0, 0, 0];
+  for (const m of runs(6, 400)) m.orders.flat().forEach((o) => { count[o.foods.indexOf(o.wants)] += 1; });
+  const total = count.reduce((a, b) => a + b);
+  count.forEach((c) => assert.ok(near(c / total, 1 / 3, 0.015), `${c / total}`));
 });
 
-test('a miss fills the sphere and scores nothing', () => {
-  let m = G.startFeeding(G.play(G.newMatch(seeded(1), people(2))));
-  m = G.answer(m, 'nope');
-  m = G.answer(m, null);
-  assert.deepEqual(m.answers[0], [{ said: 'nope', right: false }, { said: null, right: false }]);
-  assert.equal(G.points(m)[0], 0);
-  assert.equal(m.clock, G.CLOCK);
-  while (m.stage === 'feeding') m = G.answer(m, null);
-  assert.equal(m.answers[0].length, m.hunger[0]);
-  assert.equal(m.stage, 'full');
-  assert.throws(() => G.answer(m, 'taco'));
-});
-
-test('if everyone gets everything right, the hungriest sphere wins', () => {
-  for (const n of [2, 3, 4, 5]) {
-    for (const m of runs(n, 40)) {
-      const end = playTurns(m, () => true);
-      assert.equal(end.stage, 'finished');
-      assert.equal(end.winner, m.hunger.indexOf(Math.max(...m.hunger)));
+test('every seat is equally likely to win, however anyone chooses', () => {
+  const random = seeded(77);
+  const ways = { first: (foods) => foods[0], random: (foods) => foods[Math.floor(random() * foods.length)] };
+  for (const [way, choose] of Object.entries(ways)) {
+    for (const n of COUNTS) {
+      const wins = Array(n).fill(0);
+      const games = 4000;
+      for (let i = 0; i < games; i++) wins[playOut(seeded(i * 17 + n), n, choose).winner] += 1;
+      wins.forEach((w, s) => assert.ok(near(w / games, 1 / n, 0.035), `${way}, ${n} players, seat ${s}: ${w / games}`));
     }
+  }
+});
+
+test('a wrong guess fills the sphere and scores nothing', () => {
+  let m = G.startFeeding(G.play(G.newMatch(seeded(1), people(2))));
+  const first = G.currentOrder(m);
+  assert.throws(() => G.launch(m, LUNCHES.find((l) => !first.foods.includes(l))));
+  m = G.launch(m, wrong(first));
+  m = G.launch(m, G.currentOrder(m).wants);
+  assert.deepEqual(G.guesses(m, 0), [false, true]);
+  assert.deepEqual(G.points(m), [1, 0]);
+  while (m.stage === 'feeding') m = G.launch(m, wrong(G.currentOrder(m)));
+  assert.equal(m.launched[0].length, m.hunger[0]);
+  assert.equal(m.stage, 'full');
+  assert.throws(() => G.launch(m, first.wants));
+});
+
+test('most right guesses wins', () => {
+  for (const n of COUNTS) {
+    const end = playTurns(G.newMatch(seeded(n), people(n)), (s, k) => k < (s === 1 ? 4 : 2));
+    assert.equal(end.stage, 'finished');
+    assert.equal(end.winner, 1);
+    assert.equal(end.bonus, null);
   }
 });
 
@@ -103,66 +107,35 @@ test('only the players tied for the most play the bonus round', () => {
   const end = playTurns(G.newMatch(seeded(4), people(4)), (s, k) => k < [5, 2, 5, 4][s]);
   assert.equal(end.stage, 'bonusReady');
   assert.deepEqual(end.bonus.seats, [0, 2]);
-  assert.equal(G.activeSeat(end), 0);
+  assert.equal(G.activeSeat(G.startFeeding(end)), 0);
 });
 
-test('bonus round: equal letter counts, and the fastest right answer wins', () => {
+test('bonus round: a different food each, and whoever has the wanted one wins', () => {
   for (const n of COUNTS) {
-    let m = tiedMatch(n);
-    assert.equal(new Set(m.bonus.orders.map(G.letters)).size, 1);
-    assert.ok(m.bonus.orders.every((l) => LUNCHES.long.includes(l)));
-    assert.equal(G.timeToBeat(m), null);
-    for (let s = 0; s < n; s++) {
-      assert.equal(G.activeSeat(m), s);
-      m = bonusAnswer(m, s !== 0, 9000 - s * 100); // seat 0 is wrong; the last seat is fastest
-      if (s > 0 && s < n - 1) assert.equal(G.timeToBeat(m), 9000 - s * 100);
-    }
-    assert.equal(m.stage, 'finished');
-    assert.equal(m.winner, n - 1);
-  }
-});
-
-test('bonus round: all misses means the same players go again, with new orders', () => {
-  for (const n of COUNTS) {
-    let m = tiedMatch(n);
-    for (let round = 0; round < 8; round++) {
-      const before = m.bonus.orders;
-      for (let s = 0; s < n; s++) m = bonusAnswer(m, false, 3000);
-      assert.equal(m.stage, 'bonusReady');
-      assert.ok(m.bonus.again);
-      assert.equal(m.bonus.seats.length, n);
-      assert.equal(new Set(m.bonus.orders.map(G.letters)).size, 1);
-      assert.equal(new Set(m.bonus.orders).size, n);
-      if (n < 6) assert.ok(m.bonus.orders.every((l) => !before.includes(l)));
+    for (let seed = 0; seed < 30; seed++) {
+      let m = G.startFeeding(tiedMatch(n, seed));
+      const { foods, wants } = m.bonus;
+      assert.equal(new Set(foods).size, n);
+      for (let s = 0; s < n; s++) {
+        assert.equal(G.activeSeat(m), s);
+        if (s > 0) assert.throws(() => G.pick(m, foods[0]));
+        m = G.pick(m, foods[s]);
+      }
+      assert.equal(m.stage, 'finished');
+      assert.equal(m.winner, foods.indexOf(wants));
     }
   }
-});
-
-test('bonus round: a dead heat is replayed by the players in it', () => {
-  let m = tiedMatch(3);
-  m = bonusAnswer(m, true, 4000);
-  m = bonusAnswer(m, true, 5000);
-  m = bonusAnswer(m, true, 4000);
-  assert.equal(m.stage, 'bonusReady');
-  assert.deepEqual(m.bonus.seats, [0, 2]);
 });
 
 test('the lunch list follows its own rules', () => {
-  assert.equal(new Set(ALL).size, ALL.length);
-  for (const l of ALL) {
+  assert.ok(LUNCHES.length >= G.CHOICES * Math.max(...G.HUNGER));
+  for (const l of LUNCHES) {
     assert.match(l, /^[a-z]+( [a-z]+)*$/);
-    assert.notEqual(G.clean(l), G.backwards(G.clean(l)), `${l} reads the same both ways`);
+    assert.notEqual(l, G.backwards(l), `${l} reads the same both ways`);
+    assert.ok(existsSync(new URL(picture(l), new URL('../feedluncher/', import.meta.url))), picture(l));
   }
-  assert.ok(LUNCHES.short.length >= 18 && LUNCHES.medium.length >= 18 && LUNCHES.long.length >= 14 + 6);
-  const sizes = LUNCHES.long.map(G.letters);
-  assert.ok(sizes.some((x) => sizes.filter((y) => y === x).length >= 6));
-  const most = (k) => Math.max(...LUNCHES[k].map(G.letters));
-  const least = (k) => Math.min(...LUNCHES[k].map(G.letters));
-  assert.ok(most('short') < least('medium') && most('medium') <= least('long'));
-});
-
-test('the title screen’s pictures exist', () => {
-  for (const src of TITLE_FOOD) assert.ok(existsSync(new URL(src, new URL('../feedluncher/', import.meta.url))), src);
+  assert.equal(new Set(LUNCHES.map(picture)).size, LUNCHES.length);
+  assert.ok(TITLE_FOOD.every((l) => LUNCHES.includes(l)));
 });
 
 test('every saved state survives a trip through JSON', () => {
@@ -170,15 +143,17 @@ test('every saved state survives a trip through JSON', () => {
     const check = (m) => { assert.deepEqual(viaJson(m), m); assert.ok(G.matchOk(viaJson(m)), m.stage); };
     const start = G.newMatch(seeded(n), people(n));
     check(start);
-    let m = playTurns(start, (_, k) => k < 5, seeded(2), check);
-    for (let s = 0; s < n; s++) { check(G.startFeeding(m)); m = bonusAnswer(m, s === 1, 4000); check(m); }
-    assert.equal(m.winner, 1);
+    check(playTurns(start, (s, k) => k < (s === 1 ? 4 : 2), seeded(2), check)); // won outright
+    let m = G.startFeeding(playTurns(start, (_, k) => k < 2, seeded(2), check));
+    for (const f of m.bonus.foods) { check(m); m = G.pick(m, f); }
+    check(m);
   }
 });
 
-test('a broken saved game is turned away', () => {
+test('a broken saved game is turned away, and so is one from the typing version', () => {
   const m = G.newMatch(seeded(1), people(3));
-  for (const bad of [null, {}, { ...m, stage: 'x' }, { ...m, seat: 3 }, { ...m, hunger: [6, 7] }, { ...m, clock: 0 }, { ...m, stage: 'bonus' }, { ...m, orders: [['x'], [], []] }]) {
+  const typing = { ...m, orders: m.hunger.map((h) => Array(h).fill('taco')), answers: [[], [], []], launched: undefined, clock: 15_000 };
+  for (const bad of [null, {}, typing, { ...m, stage: 'x' }, { ...m, seat: 3 }, { ...m, hunger: [6, 7] }, { ...m, stage: 'bonus' }, { ...m, orders: [['x'], [], []] }]) {
     assert.ok(!G.matchOk(bad));
   }
 });

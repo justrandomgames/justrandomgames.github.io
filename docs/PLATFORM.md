@@ -40,16 +40,14 @@ These are exact. Sipping later is a small advantage, so the first sipper is rand
 
 ## Feed Luncher
 
-Made for this site, with the same rules for any number of players.
+Made for this site, with the same rules for any number of players. It's all luck: it began as a typing game, and was changed so anyone can win.
 
-- One turn each, in seat order, not three rounds **(default)**. Most right answers wins.
-- Each sphere secretly wants 6 to 10 lunches **(default)**: a different number for everyone with 2 to 5 players, and one shared number with 6. Nothing on the screen may hint at how many are left, so the sphere, the clock and the pause between orders look the same every time.
-- 15 seconds and one try for each order **(default)**. Right or wrong, the lunch counts toward filling the sphere. Being right with a hungrier sphere is worth more, so there's luck as well as skill.
-- Capitals and spaces don't matter, nor does the full stop an iPhone adds after two spaces.
-- Everyone's orders 1 to 3 are short, 4 to 6 medium, and the rest long **(default)**. No lunch repeats.
-- Tied players get one long order each, all with the same number of letters. The fastest right answer wins; if nobody is right, they go again **(default)**. A dead heat is replayed by the players in it. The deal always leaves enough unused lunches for the first bonus round; if several go by with no winner, lunches can come round again.
-- Pausing covers the order, so it isn't free thinking time.
-- A phone turned on its side pauses the order and asks to be turned upright: the keyboard and Safari's bars leave no room for it.
+- One turn each, in seat order, not three rounds **(default)**. Most right guesses wins.
+- For each lunch the sphere secretly wants one of three foods, each as likely as the others. No food is offered twice in a turn, so nothing can be worked out from earlier orders.
+- After each guess the sphere texts what it wanted, backwards. That's only for fun: it comes too late to help.
+- Each sphere secretly wants 6 to 10 lunches **(default)**, right or wrong: a different number for everyone with 2 to 5 players, while with 6 two of them share a number. Nothing on the screen may hint at how many are left, so the sphere and the pause between orders look the same every time.
+- Tied players share one last sphere. There's one food for each of them, they pick a different one each, and the sphere wants one of them **(default)**. So it always has a winner, and picking first or last makes no difference.
+- About 20%, 26%, 29%, 32% and 34% of games have a bonus round with 2, 3, 4, 5 and 6 players.
 
 ## How often a decider is needed
 
