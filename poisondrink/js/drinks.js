@@ -1,4 +1,4 @@
-// The drinks and the art files. Ids match js/game.js DRINKS and MORE_DRINKS, and the files in art/.
+// The drinks and the art files. Ids match js/game.js DRINKS and the files in art/.
 
 export const DRINK_NAMES = {
   pineapple: 'Pineapple cup',
@@ -36,10 +36,11 @@ export const DRINK_NAMES = {
 /** A drink's picture: as served, `poison` (fizzing purple) or `drained` (the same glass, empty). */
 export const drinkSrc = (id, state = '') => `art/drinks/${id}${state ? `-${state}` : ''}.webp`;
 
-export const FLAMINGO = {
-  float: 'art/flamingo-float.webp',
-  lean: 'art/flamingo-lean.webp',
-  smug: 'art/flamingo-smug.webp',
+export const FLAMINGO = 'art/flamingo-smug.webp'; // floats in the pool
+
+export const MONSTER = {
+  swim: 'art/monster.webp',
+  grin: 'art/monster-grin.webp',
 };
 
 export const SCENE_FILES = ['art/canopy.webp', 'art/bar.webp', 'art/pool.webp'];
@@ -48,7 +49,8 @@ export const SCENE_FILES = ['art/canopy.webp', 'art/bar.webp', 'art/pool.webp'];
 export const artFor = (ids) => [
   ...SCENE_FILES,
   ...ids.flatMap((id) => [drinkSrc(id), drinkSrc(id, 'poison'), drinkSrc(id, 'drained')]),
-  ...Object.values(FLAMINGO),
+  FLAMINGO,
+  ...Object.values(MONSTER),
 ];
 
 /** Every image the game can show, for the offline cache. */

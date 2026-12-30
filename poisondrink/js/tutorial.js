@@ -1,6 +1,6 @@
 // The how-to-play steps, for `n` players.
 import { tile } from '../../js/shared/ui.js';
-import { drinkSrc, FLAMINGO } from './drinks.js';
+import { drinkSrc, MONSTER } from './drinks.js';
 import { barSize } from './game.js';
 
 const pic = (src, cls = '', on = '') => `<span class="pic ${cls}"><img src="${src}" alt="">${on}</span>`;
@@ -10,9 +10,9 @@ export const tutorial = (n) => {
   const poisoned = two ? 'one of the drinks' : `${n - 1} of the ${barSize(n)} drinks`;
   return [
     {
-      art: pic(FLAMINGO.lean, 'big') + pic(drinkSrc('blue')) + pic(drinkSrc('sunset')),
-      title: 'The flamingo strikes',
-      text: `Everybody closes their eyes and counts to five out loud. A sneaky flamingo poisons ${poisoned}, and then they all get shuffled. Nobody knows which!`,
+      art: pic(MONSTER.swim) + pic(drinkSrc('blue')) + pic(drinkSrc('sunset')),
+      title: 'The sea monster strikes',
+      text: `Everybody closes their eyes and counts to five out loud. A tiny sea monster poisons ${poisoned}, and then they all get shuffled. Nobody knows which!`,
     },
     {
       art: pic(drinkSrc('pineapple')) + pic(drinkSrc('lime', 'drained')) + pic(drinkSrc('pink')),
@@ -20,7 +20,7 @@ export const tutorial = (n) => {
       text: 'Tap a drink to sip it. If it’s safe, the glass is empty and it’s the next player’s turn.',
     },
     {
-      art: pic(drinkSrc('rainbow', 'poison'), 'big') + pic(FLAMINGO.smug, 'big'),
+      art: pic(drinkSrc('rainbow', 'poison'), 'big') + pic(MONSTER.grin),
       title: 'Blech!',
       text: two
         ? 'Sip the poisoned drink and you lose the round.'

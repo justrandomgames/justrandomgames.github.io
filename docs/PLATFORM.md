@@ -12,7 +12,7 @@ The first three games started as separate two-player sites. This page records wh
 
 ## Poison Drink
 
-One fewer poisoned drink than there are players, and **six drinks for every poisoned one**. All the drinks on a bar are different: the twelve originals come first, and up to eighteen newer ones fill the bigger bars (picked at random each round with 4 or 5 players).
+One fewer poisoned drink than there are players, and **six drinks for every poisoned one**. All the drinks on a bar are different, picked at random from all 30 whatever the number of players. Drinks from the round before only come back when there aren't enough others, so with two or three players none repeat from one round to the next.
 
 | Players | Poisoned | Drinks | Average sips a round | Chance to win a round, by sipping order |
 |---|---|---|---|---|

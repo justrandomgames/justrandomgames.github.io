@@ -174,14 +174,15 @@ html:not(.art-ok) .pool {
     repeating-radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.12) 0 4px, transparent 4px 22px),
     linear-gradient(180deg, #7fe3e0, #2fb3c0 60%, #1a8fa3);
 }
-.flamingo {
+.floater {
   position: absolute;
   z-index: 4;
   pointer-events: none;
   -webkit-user-drag: none;
   filter: drop-shadow(0 6px 8px rgba(0, 40, 50, 0.4));
 }
-/* ---------- Eyes closed (while the flamingo poisons) ---------- */
+#monster { z-index: 6; } /* in front of the cloud, or something this small would be lost in it */
+/* ---------- Eyes closed (while the sea monster poisons) ---------- */
 /* The whole screen goes dark, so a peek shows nothing. */
 .eyes {
   position: fixed;
@@ -206,7 +207,9 @@ html:not(.art-ok) .pool {
 .eyes.open .eyes-text { visibility: hidden; }
 .eyes.open .eyes-title { color: var(--pearl); }
 .modal-backdrop.low { place-items: end center; padding-bottom: calc(var(--safe-bottom) + 20px); background: rgba(10, 15, 18, 0.3); }
-.results-flamingo { width: min(40vw, 170px); filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35)); }
+.results-pool { display: flex; align-items: end; justify-content: center; gap: 6px; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35)); }
+.results-pool img:first-child { width: min(17vw, 72px); }
+.results-pool img:last-child { width: min(40vw, 170px); }
 /* Short screens: a tighter top bar. */
 @media (max-height: 600px) {
   :root { --nav-top: 6px; }
@@ -233,3 +236,4 @@ html:not(.art-ok) .pool {
   font-weight: 700;
 }
 .poison-left:empty { display: none; }
+@media (max-width: 350px) { .poison-left { left: 8px; padding: 6px 10px; font-size: 12px; } } /* leaves room for the sea monster */

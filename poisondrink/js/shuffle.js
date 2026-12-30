@@ -1,5 +1,5 @@
 // Animates a list of swaps on elements standing in slots. Reusable: the main game's shuffle is only
-// decoration, but a bonus game (Flamingo Shuffle) could use the same animator for a real one.
+// decoration, but a bonus game (Monster Shuffle) could use the same animator for a real one.
 
 /**
  * `els[i]` is the element standing in slot i, and `slots[i]` its box ({ left, top, size }).

@@ -11,7 +11,7 @@ const ready = (n, rng = seeded(1), starter = 0) => G.startSipping(G.newRound(rng
 const safeSpot = (r) => r.drinks.findIndex((_, i) => r.sipped[i] === null && !r.poisons.includes(i));
 const poisonSpot = (r) => r.poisons.find((p) => r.sipped[p] === null);
 
-test('every drink has a name', () => assert.deepEqual([...G.DRINKS, ...G.MORE_DRINKS].sort(), Object.keys(DRINK_NAMES).sort()));
+test('every drink has a name', () => assert.deepEqual([...G.DRINKS].sort(), Object.keys(DRINK_NAMES).sort()));
 
 test('every picture exists', () => {
   for (const src of ALL_ART) assert.ok(existsSync(new URL(`../poisondrink/${src}`, import.meta.url)), src);
@@ -24,8 +24,6 @@ test('the bar: six drinks for every poisoned one, one fewer poisoned than player
       const r = G.newRound(rng, seats(n), 0);
       assert.equal(r.drinks.length, G.barSize(n));
       assert.equal(new Set(r.drinks).size, r.drinks.length, 'no two the same');
-      if (n >= 3) assert.ok(G.DRINKS.every((d) => r.drinks.includes(d)), 'every original drink is there');
-      else assert.ok(r.drinks.every((d) => G.DRINKS.includes(d)));
       assert.equal(new Set(r.poisons).size, n - 1);
       assert.deepEqual(G.applySwaps(r.from, r.shuffle), r.drinks);
     }
@@ -33,7 +31,32 @@ test('the bar: six drinks for every poisoned one, one fewer poisoned than player
   assert.deepEqual(COUNTS.map(G.barSize), [6, 12, 18, 24, 30]);
 });
 
-test('no sipping while the flamingo is busy', () => assert.throws(() => G.sip(G.newRound(seeded(1), [0, 1], 0), 0)));
+test('the bar: any of the 30 drinks can turn up, equally often, whatever the number of players', () => {
+  const rng = seeded(5);
+  const rounds = 6000;
+  for (const n of COUNTS) {
+    const seen = Object.fromEntries(G.DRINKS.map((d) => [d, 0]));
+    for (let i = 0; i < rounds; i++) for (const d of G.newRound(rng, seats(n), 0).drinks) seen[d]++;
+    for (const [d, times] of Object.entries(seen)) assert.ok(near(times / rounds, G.barSize(n) / 30, 0.03), `${n} players: ${d}`);
+  }
+});
+
+test('the bar changes every round: drinks only come back when there are too few others', () => {
+  const rng = seeded(6);
+  for (const n of COUNTS) {
+    const size = G.barSize(n);
+    let m = G.newMatch(rng, people(n));
+    const a = m.round.drinks;
+    m = { ...m, round: { ...m.round, phase: 'over', winner: 0 } };
+    for (const next of [G.recordRound(m, rng), G.newMatch(rng, people(n), a)]) {
+      const b = next.round.drinks;
+      assert.equal(new Set(b).size, size);
+      assert.equal(b.filter((d) => a.includes(d)).length, Math.max(0, 2 * size - 30), `${n} players`);
+    }
+  }
+});
+
+test('no sipping while the sea monster is busy', () => assert.throws(() => G.sip(G.newRound(seeded(1), [0, 1], 0), 0)));
 
 test('a safe sip passes the turn; a sipped drink changes nothing', () => {
   const r = ready(3);

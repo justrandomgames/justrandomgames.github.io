@@ -1,24 +1,19 @@
 // Poison Drink rules, for 2-6 players. Pure functions over plain objects: no DOM, no timers, no storage.
 //
-// The flamingo poisons one drink fewer than there are players. Take turns sipping: sip a poisoned
+// The sea monster poisons one drink fewer than there are players. Take turns sipping: sip a poisoned
 // drink and you're out. The last one standing wins the round.
 
 import { nextSeat, shuffle, randInt, newTable, award, alive, tableOk } from '../../js/shared/match.js';
 
 export { alive };
 
-// The twelve original drinks.
 export const DRINKS = [
   'pineapple', 'lime', 'pink', 'blue', 'coconut', 'sunset',
   'watermelon', 'strawberry', 'rainbow', 'tea', 'cream', 'orange',
-];
-// Eighteen more for the bigger bars, so all 30 are different.
-export const MORE_DRINKS = [
   'lemonade', 'donut', 'boba', 'fishbowl', 'cotton', 'dragonfruit',
   'peach', 'float', 'shell', 'ginger', 'starry', 'bamboo',
   'hibiscus', 'milk', 'cactus', 'popsicle', 'matcha', 'swirl',
 ];
-const ALL_DRINKS = [...DRINKS, ...MORE_DRINKS];
 
 export const poisonCount = (players) => players - 1;
 
@@ -28,11 +23,13 @@ export const barSize = (players) => 6 * poisonCount(players);
 /** How many swaps the decorative shuffle animates: more on a bigger bar. */
 export const swapCount = (players) => 2 + 2 * players;
 
-/** Which drinks are on the bar, all different: the originals first, then the newer ones to fill it up. */
-export function pickDrinks(rng, count) {
-  const originals = shuffle(DRINKS, rng).slice(0, count);
-  const more = shuffle(MORE_DRINKS, rng).slice(0, count - originals.length);
-  return shuffle([...originals, ...more], rng);
+/**
+ * Which drinks are on the bar: all different, and any of the 30. The ones in `last` (the round
+ * before) only come back when there aren't enough others, so the bar keeps changing.
+ */
+export function pickDrinks(rng, count, last = []) {
+  const fresh = shuffle(DRINKS.filter((d) => !last.includes(d)), rng);
+  return shuffle([...fresh, ...shuffle(last, rng)].slice(0, count), rng);
 }
 
 /** A list of `count` swaps of two different positions, for the shuffle animation. */
@@ -55,9 +52,9 @@ export function applySwaps(items, swaps) {
  * The shuffle is only decoration: the poisoned positions are picked on their own, uniformly, so
  * watching the shuffle tells you nothing.
  */
-export function newRound(rng, seats, starter) {
+export function newRound(rng, seats, starter, last = []) {
   const size = barSize(seats.length);
-  const from = pickDrinks(rng, size);
+  const from = pickDrinks(rng, size, last);
   const swaps = makeSwaps(rng, size, swapCount(seats.length));
   return {
     seats: [...seats],
@@ -69,12 +66,12 @@ export function newRound(rng, seats, starter) {
     starter,
     turn: starter,
     shuffle: swaps,
-    phase: 'poisoning', // poisoning (the flamingo's animation) -> sipping -> over
+    phase: 'poisoning', // poisoning (the sea monster's animation) -> sipping -> over
     winner: null,
   };
 }
 
-/** The flamingo's animation has finished (or was skipped on resume): sipping starts. */
+/** The sea monster's animation has finished (or was skipped on resume): sipping starts. */
 export function startSipping(round) {
   if (round.phase !== 'poisoning') return round;
   return { ...round, phase: 'sipping' };
@@ -105,9 +102,10 @@ export function sip(round, position) {
 
 // ---- Match: the first sipper is random, then moves round the table each round. ----
 
-export function newMatch(rng, players) {
+/** `last` is the drinks from the game before, if there was one. */
+export function newMatch(rng, players, last = []) {
   const table = newTable(players);
-  return { ...table, round: newRound(rng, table.playing, randInt(rng, players.length)) };
+  return { ...table, round: newRound(rng, table.playing, randInt(rng, players.length), last) };
 }
 
 /** Call once a round is over: scores it, then starts the next round or finishes the match. */
@@ -116,14 +114,14 @@ export function recordRound(match, rng) {
   if (match.stage !== 'rounds' || round.phase !== 'over') throw new Error('Round not over');
   const next = award(match, round.winner);
   if (next.stage === 'finished') return next;
-  return { ...next, round: newRound(rng, next.playing, nextSeat(next.playing, round.starter)) };
+  return { ...next, round: newRound(rng, next.playing, nextSeat(next.playing, round.starter), round.drinks) };
 }
 
 export function matchOk(match) {
   const r = match?.round;
   const n = r?.drinks?.length;
   return tableOk(match) && Array.isArray(r?.seats) && Array.isArray(r.out) && n === barSize(r.seats.length)
-    && r.drinks.every((d) => ALL_DRINKS.includes(d)) && r.from?.length === n && r.sipped?.length === n
+    && r.drinks.every((d) => DRINKS.includes(d)) && r.from?.length === n && r.sipped?.length === n
     && r.poisons?.length === poisonCount(r.seats.length)
     && ['poisoning', 'sipping', 'over'].includes(r.phase) && ['rounds', 'finished'].includes(match.stage);
 }

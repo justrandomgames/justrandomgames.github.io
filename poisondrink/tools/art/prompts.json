@@ -2,7 +2,8 @@
   "_style": {
     "miniature": "photorealistic product photo of a glossy pearlescent resin miniature {subject}, softly illuminated from within like a decorative night light, warm glow shining through the clear glass, three-quarter view from slightly above, centered with space around it, isolated on a plain seamless pale aqua background, soft diffused studio light, subtle contact shadow, sharp detail, 100mm macro lens, no text, no logos, no letters",
     "scene": "{subject}, glossy pearlescent resin miniature diorama style, softly illuminated from within like a decorative night light, photorealistic, sharp detail, no text, no logos, no letters",
-    "fizz": "{subject}, photorealistic, glossy, glowing brightly from within like a night light, isolated and centered on a plain seamless pale aqua background, soft studio light, sharp detail, no glass, no cup, no text, no logos"
+    "fizz": "{subject}, photorealistic, glossy, glowing brightly from within like a night light, isolated and centered on a plain seamless pale aqua background, soft studio light, sharp detail, no glass, no cup, no text, no logos",
+    "creature": "photorealistic product photo of a glossy resin figurine of {subject}, whole body in view, centered with space around it, isolated on a plain seamless pale aqua background, soft diffused studio light, subtle contact shadow, sharp detail, 100mm macro lens, no text, no logos, no letters"
   },
   "drinks/pineapple": {
     "style": "miniature",
@@ -106,29 +107,31 @@
     ],
     "seed": 1005
   },
-  "flamingo-float": {
-    "style": "miniature",
-    "subject": "inflatable flamingo pool float toy, glossy pearly bubblegum pink, a big round ring body with a long curved neck, white face with a black eye and a black-tipped curved beak, side view facing left, floating",
-    "w": 768,
-    "h": 768,
+  "monster": {
+    "style": "creature",
+    "subject": "one small baby sea monster creature, a sea serpent with smooth glossy deep emerald green skin all over, dragon head with two little swept-back horns and small ear fins, white eye with a black pupil, long curved neck with a row of small spikes down the back, big webbed fins like a bat wing at its sides, plump round body and a curled pointed tail, side view facing left, a sly toothy smirk",
+    "w": 512,
+    "h": 512,
     "out": [
-      480,
-      480
+      360,
+      360
     ],
     "fill": 0.92,
-    "seed": 1006
+    "darken": 1.6,
+    "seed": 1
   },
-  "flamingo-lean": {
-    "style": "miniature",
-    "subject": "inflatable flamingo pool float toy, glossy pearly bubblegum pink, a big round ring body, its long neck stretched forward and bent down as if leaning over to sneak something into a drink, white face with a black eye and a black-tipped curved beak, side view facing left",
-    "w": 768,
-    "h": 768,
+  "monster-grin": {
+    "style": "creature",
+    "subject": "one small baby sea monster creature, a sea serpent with smooth glossy deep emerald green skin all over, dragon head with two little swept-back horns and small ear fins, white eye with a black pupil, long curved neck with a row of small spikes down the back, big webbed fins like a bat wing at its sides, plump round body and a curled pointed tail, side view facing left, laughing with its mouth wide open and little teeth",
+    "w": 512,
+    "h": 512,
     "out": [
-      480,
-      480
+      360,
+      360
     ],
     "fill": 0.92,
-    "seed": 1007
+    "darken": 1.6,
+    "seed": 1
   },
   "flamingo-smug": {
     "style": "miniature",

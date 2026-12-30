@@ -2,7 +2,7 @@
 
 import { celebrate, stopEffects } from '../../js/shared/effects.js';
 import { createShell, preloader, esc, wait, speed, listNames, tile, shake } from '../../js/shared/ui.js';
-import { DRINK_NAMES, FLAMINGO, ALL_ART, SCENE_FILES, artFor, drinkSrc } from './drinks.js';
+import { DRINK_NAMES, FLAMINGO, MONSTER, ALL_ART, SCENE_FILES, artFor, drinkSrc } from './drinks.js';
 import { newMatch, startSipping, drinksLeft, poisonsLeft, sip, recordRound, matchOk } from './game.js';
 import { fitScene } from './layout.js';
 import { animateSwaps } from './shuffle.js';
@@ -38,7 +38,7 @@ function loadArt() {
 }
 
 function startMatch() {
-  shell.setMatch(newMatch(Math.random, shell.players));
+  shell.setMatch(newMatch(Math.random, shell.players, shell.prefs.lastDrinks));
   showRoundIntro();
 }
 
@@ -46,13 +46,15 @@ function startMatch() {
 function showRoundIntro() {
   const { match } = shell;
   const { round } = match;
+  shell.prefs.lastDrinks = round.drinks; // so the next game starts with different ones, even if you leave first
+  shell.persist();
   const poison = isTwo() ? 'a drink' : `${round.poisons.length} of the ${round.drinks.length} drinks`;
   const ready = artReady();
   shell.cover({
     player: round.starter,
     kicker: shell.roundName(),
     title: `${name(round.starter)} sips first`,
-    text: `${match.decider ? `${esc(listNames(round.seats.map(shell.name)))} are tied. This round decides it!` : `The flamingo's about to poison ${poison}.`} Get ready to close your eyes!`,
+    text: `${match.decider ? `${esc(listNames(round.seats.map(shell.name)))} are tied. This round decides it!` : `The sea monster's about to poison ${poison}.`} Get ready to close your eyes!`,
     button: ready ? "Let's go" : 'Mixing the drinks…',
     action: 'go',
     disabled: !ready,
@@ -81,7 +83,7 @@ function showResumeCover() {
 
 // ---------- Scoreboard ----------
 function banner(r) {
-  if (r.phase === 'poisoning') return `<div class="banner">${isTwo() ? 'The flamingo is up to something…' : 'The flamingo’s here…'}</div>`;
+  if (r.phase === 'poisoning') return `<div class="banner">${isTwo() ? 'The sea monster is up to something…' : 'The sea monster’s here…'}</div>`;
   if (r.phase === 'over') return `<div class="banner p${r.winner}">${name(r.winner)} wins the round!</div>`;
   const allPoison = drinksLeft(r) === poisonsLeft(r);
   const gulp = isTwo() ? ' Only one drink left… gulp.' : ' Gulp.';
@@ -121,7 +123,7 @@ function drinkButton(id, pos) {
       <img src="${drinkSrc(id, sipped ? (poisoned ? 'poison' : 'drained') : '')}" alt="" draggable="false"><span class="hit"></span></button>`;
 }
 
-/** With `order`, the drinks stand as they were before the shuffle, while the flamingo is about to poison them. */
+/** With `order`, the drinks stand as they were before the shuffle, while the sea monster is about to poison them. */
 function showGame(order = shell.match.round.drinks) {
   shell.setScreen(`
     <div class="screen game">
@@ -133,7 +135,8 @@ function showGame(order = shell.match.round.drinks) {
         <div class="pool"></div>
         <p class="poison-left">${poisonText()}</p>
         <div class="cloud"></div>
-        <img class="flamingo" src="${FLAMINGO.float}" alt="" draggable="false">
+        <img class="floater" id="flamingo" src="${FLAMINGO}" alt="" draggable="false">
+        <img class="floater" id="monster" src="${MONSTER.swim}" alt="" draggable="false">
       </div>
     </div>`);
   const scene = app.querySelector('.scene');
@@ -152,26 +155,22 @@ function placeDrink(el, slot) {
   for (const side of ['left', 'top', 'width', 'height']) hit[side] = `${slot.hit[side]}px`;
 }
 
-/** The flamingo's spot in the pool, and its spot at the front of the bar. */
-function flamingoSpots() {
+/** Where the flamingo floats, and the little sea monster's two spots: in the pool, and at the front of the bar. */
+function poolSpots() {
   const L = layout;
   const scene = app.querySelector('.scene').getBoundingClientRect();
   const size = Math.round(Math.max(64, Math.min(L.drink * 1.35, 150, L.pool * 1.25 + 20)));
-  const barTop = L.canopy;
+  const small = Math.round(Math.max(34, size * 0.42));
+  const flamingo = { size, left: scene.width - size - 8, top: scene.height - size - Math.max(4, (L.pool - size) * 0.35) };
   return {
-    size,
-    home: { left: scene.width - size - 8, top: scene.height - size - Math.max(4, (L.pool - size) * 0.35) },
-    bar: { left: scene.width / 2 - size * 0.62, top: barTop + L.ellipse.top + L.ellipse.height - size * 0.78 },
+    flamingo,
+    monster: { size: small, left: flamingo.left - small - 2, top: flamingo.top + size - small }, // right beside it, clear of the label
+    bar: { size: small, left: (scene.width - small) / 2, top: L.canopy + L.ellipse.top + L.ellipse.height - small * 0.78 },
   };
 }
 
-function placeFlamingo(spot) {
-  const fl = app.querySelector('.flamingo');
-  const { size } = flamingoSpots();
-  fl.style.width = `${size}px`;
-  fl.style.height = `${size}px`;
-  fl.style.left = `${spot.left}px`;
-  fl.style.top = `${spot.top}px`;
+function placeFloater(el, { size, left, top }) {
+  Object.assign(el.style, { width: `${size}px`, height: `${size}px`, left: `${left}px`, top: `${top}px` });
 }
 
 let relayoutPending = false;
@@ -181,7 +180,9 @@ function relayoutNow() {
   if (shell.busy) { relayoutPending = true; return; }
   layout = fitScene(scene, shell.match.round.drinks.length);
   slotEls.forEach((el, pos) => placeDrink(el, layout.slots[pos]));
-  placeFlamingo(flamingoSpots().home);
+  const spots = poolSpots();
+  placeFloater(app.querySelector('#flamingo'), spots.flamingo);
+  placeFloater(app.querySelector('#monster'), spots.monster);
   // The bigger bars take a lot of sips, so messages go over the pool instead of over the drinks.
   const { top } = scene.getBoundingClientRect();
   document.documentElement.style.setProperty('--toast-top', isTwo() ? '' : `${Math.min(top + layout.canopy + layout.bar + 60, window.innerHeight - 46)}px`);
@@ -193,8 +194,8 @@ function lock(locked) {
   if (!locked && relayoutPending) { relayoutPending = false; relayoutNow(); }
 }
 
-/** Move an element between two { left, top } spots, bobbing like it's paddling. */
-function paddle(el, from, to, ms) {
+/** Move an element between two { left, top } spots, bobbing like it's swimming. */
+function swim(el, from, to, ms) {
   const frames = [];
   const steps = 8;
   for (let i = 0; i <= steps; i++) {
@@ -276,24 +277,22 @@ function eyesClosed() {
 }
 
 /**
- * Everyone closes their eyes. In the dark, the flamingo paddles up, leans over, and a poison cloud
+ * Everyone closes their eyes. In the dark, the sea monster swims up, leans over, and a poison cloud
  * covers the whole bar. Eyes open on the sparkling cloud; the drinks shuffle as it clears, and the
- * flamingo paddles home. Which drink got the poison is never shown: it's picked in game.js,
+ * sea monster swims home. Which drink got the poison is never shown: it's picked in game.js,
  * independently of this animation.
  */
 async function poisonSequence() {
   const r = shell.match.round;
-  const fl = app.querySelector('.flamingo');
+  const monster = app.querySelector('#monster');
   const cloud = app.querySelector('.cloud');
   lock(true);
   const eyes = eyesClosed();
   await eyes.shut;
-  let spots = flamingoSpots();
-  await paddle(fl, spots.home, spots.bar, 1100);
-  fl.src = FLAMINGO.lean;
-  await fl.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg) translateY(4%)' }, { transform: 'rotate(0)' }], { duration: speed(500) }).finished;
+  let spots = poolSpots();
+  await swim(monster, spots.monster, spots.bar, 1100);
+  await monster.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg) translateY(4%)' }, { transform: 'rotate(0)' }], { duration: speed(500) }).finished;
   cloud.animate([{ opacity: 0 }, { opacity: 1 }], { duration: speed(400), fill: 'forwards' });
-  fl.src = FLAMINGO.float;
   await eyes.counted;
 
   const sc = app.querySelector('.scene').getBoundingClientRect();
@@ -307,8 +306,8 @@ async function poisonSequence() {
   slotEls.forEach((el, pos) => { el.dataset.pos = pos; });
   await Promise.all([fade.finished, sparkling]);
 
-  spots = flamingoSpots();
-  await paddle(fl, spots.bar, spots.home, 900);
+  spots = poolSpots();
+  await swim(monster, spots.bar, spots.monster, 900);
   setRound(startSipping(shell.match.round));
   updateHud();
   lock(false);
@@ -349,18 +348,17 @@ function bubbles(el, count = 12) {
   }
 }
 
-/** The poisoned drink swaps to its fizzing image, and the flamingo looks smug. */
-async function revealPoison(el, animate = true) {
+/** The poisoned drink swaps to its fizzing image, and the sea monster jumps up laughing. */
+async function revealPoison(el) {
   const img = el.querySelector('img');
   img.src = drinkSrc(el.dataset.id, 'poison');
   el.classList.add('poisoned');
-  if (!animate) return;
-  const fl = app.querySelector('.flamingo');
-  fl.src = FLAMINGO.smug;
+  const monster = app.querySelector('#monster');
+  monster.src = MONSTER.grin;
   bubbles(el);
   await Promise.all([
     img.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(0.95)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: speed(650) }).finished,
-    fl.animate([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-14%) scale(1.08)' }, { transform: 'translateY(0) scale(1)' }], { duration: speed(600), easing: 'ease-out' }).finished,
+    monster.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-45%) scale(1.15)' }, { transform: 'translateY(0)' }], { duration: speed(600), easing: 'ease-out' }).finished,
   ]);
   bubbles(el, 8);
 }
@@ -402,7 +400,7 @@ async function onDrink(el) {
   updatePoisonLeft();
   shell.toast(`Blech! ${shell.name(r.turn)} got a poisoned drink and is out!`, 2600);
   await wait(1500);
-  app.querySelector('.flamingo').src = FLAMINGO.float;
+  app.querySelector('#monster').src = MONSTER.swim;
   updateHud();
   lock(false);
 }
@@ -442,7 +440,7 @@ function showResults(party) {
       ${tile(match.players[w].icon)}
       <h1>${name(w)} wins!</h1>
       ${shell.scores()}
-      <img class="results-flamingo" src="${FLAMINGO.smug}" alt="">
+      <div class="results-pool"><img src="${MONSTER.grin}" alt=""><img src="${FLAMINGO}" alt=""></div>
       <div class="btn-row"><button class="btn btn-green" data-action="again">Play again</button></div>
       <button class="btn btn-ghost" data-action="other-games">Pick another game</button>
     </div>`);
@@ -473,10 +471,10 @@ function resume() {
   if (stage === 'finished') return showResults(false);
   if (round.phase === 'over') {
     showGame();
-    app.querySelector('.flamingo').src = FLAMINGO.smug;
+    app.querySelector('#monster').src = MONSTER.grin;
     return showRoundOver(false);
   }
-  // Mid-round, or the page closed during the flamingo's animation: the poison was already picked, so
+  // Mid-round, or the page closed during the sea monster's animation: the poison was already picked, so
   // skip the animation and go straight to sipping.
   if (round.phase === 'poisoning') setRound(startSipping(round));
   return showResumeCover();
