@@ -200,10 +200,11 @@ html:not(.art-ok) .pool {
 .eyes p { margin: 0; }
 .eyes-icon { width: 120px; height: 60px; fill: none; stroke: var(--pearl); stroke-width: 6; stroke-linecap: round; }
 .eyes-title { font-size: clamp(30px, 8.5vw, 44px); line-height: 1.1; font-weight: 800; max-width: 14ch; }
-.eyes-text { font-size: 19px; max-width: 24ch; line-height: 1.35; color: var(--text-dim); }
+.eyes-text { font-size: 19px; max-width: 24ch; line-height: 1.35; color: var(--text-dim); text-wrap: balance; }
 .eyes-count { font-size: 96px; line-height: 1; font-weight: 800; color: var(--purple); min-height: 1em; font-variant-numeric: tabular-nums; }
+.eyes-note { position: absolute; left: 24px; right: 24px; bottom: calc(var(--safe-bottom) + 24px); font-size: 15px; line-height: 1.35; color: var(--text-dim); text-wrap: balance; }
 .eyes.open .eyes-icon { display: none; }
-.eyes.open .eyes-text { visibility: hidden; }
+.eyes.open .eyes-text, .eyes.open .eyes-note { visibility: hidden; }
 .eyes.open .eyes-title { color: var(--pearl); }
 .modal-backdrop.low { place-items: end center; padding-bottom: calc(var(--safe-bottom) + 20px); background: rgba(10, 15, 18, 0.3); }
 .results-pool { display: flex; align-items: end; justify-content: center; gap: 6px; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35)); }

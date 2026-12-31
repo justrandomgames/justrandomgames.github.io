@@ -239,7 +239,7 @@ const CLOSED_EYE = `<svg class="eyes-icon" viewBox="0 0 120 60" aria-hidden="tru
   <path d="M12 18 Q60 58 108 18" />
   <path d="M30 34 L22 48 M48 41 L45 56 M72 41 L75 56 M90 34 L98 48" />
 </svg>`;
-const EYES_READ_MS = 1800; // time to read "don't look" before the count starts
+const EYES_READ_MS = 3500; // time to read the screen before the count starts
 const EYES_COUNT = 5;
 
 /**
@@ -252,9 +252,10 @@ function eyesClosed() {
   el.className = 'eyes';
   el.setAttribute('role', 'status');
   el.innerHTML = `${CLOSED_EYE}
-    <p class="eyes-title">Everybody don't look!</p>
+    <p class="eyes-title">Everybody close your eyes.<br>Don't look!</p>
     <p class="eyes-text">Count to five out loud. No peeking!</p>
-    <p class="eyes-count" aria-hidden="true"></p>`;
+    <p class="eyes-count" aria-hidden="true"></p>
+    <p class="eyes-note">You don't actually have to close your eyes. You can just look at this screen.</p>`;
   app.querySelector('.screen').append(el);
   const count = el.querySelector('.eyes-count');
   const shut = wait(EYES_READ_MS);
