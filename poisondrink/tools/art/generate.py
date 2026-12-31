@@ -1,4 +1,4 @@
-"""Make Poison Drink's photo-realistic art on this Mac. Nothing is uploaded.
+"""Make Poison Drink's photo-realistic art, and Word Sprayer's monster, on this Mac. Nothing is uploaded.
 
     python3 tools/art/generate.py                   # every image that's missing
     python3 tools/art/generate.py drinks/lime       # redo one image with its seed from prompts.json
@@ -96,6 +96,12 @@ def retouch(img, box, pad=10, radius=7):
     return img
 
 
+def saved_at(key, spec):
+    """In this game's art/, or another game's ("game"). Pieces no game loads (the fizz) stay in tools/art/."""
+    art = ROOT.parent / spec.get("game", ROOT.name) / "art"
+    return (art if spec.get("art", True) else HERE) / f"{key}.webp"
+
+
 def make(key, spec, styles, seed):
     raw = generate(key, spec, styles, seed)
     img = cut(raw) if spec.get("cut", True) else Image.open(raw).convert("RGB")
@@ -107,8 +113,7 @@ def make(key, spec, styles, seed):
         img = fill_holes(img)
     for box in spec.get("retouch", []):  # blur away marks that look like lettering or a logo
         img = retouch(img, box)
-    # Source pieces that the game doesn't load directly (the fizz overlay) stay in tools/art/.
-    dst = (ROOT / "art" if spec.get("art", True) else HERE) / f"{key}.webp"
+    dst = saved_at(key, spec)
     dst.parent.mkdir(parents=True, exist_ok=True)
     img.save(dst, "WEBP", quality=80 if spec.get("cut", True) else 72, method=6, exact=False)
     print(f"{key}: seed {seed}, {img.width}x{img.height}, {dst.stat().st_size // 1024} KB", flush=True)
@@ -125,7 +130,7 @@ def main():
         make(key, specs[key], styles, seed)
         return
     for key, spec in specs.items():
-        if not ((ROOT / "art" if spec.get("art", True) else HERE) / f"{key}.webp").exists():
+        if not saved_at(key, spec).exists():
             make(key, spec, styles, spec["seed"])
 
 

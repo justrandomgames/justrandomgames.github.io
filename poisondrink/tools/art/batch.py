@@ -35,7 +35,7 @@ def main():
         try:
             n = int(seed[0]) if seed else specs[key]["seed"]
             G.make(key, specs[key], styles, n)
-            shutil.copy(G.ROOT / f"art/{key}.webp", G.HERE / f"raw/{key}-{n}.webp")  # to compare seeds
+            shutil.copy(G.saved_at(key, specs[key]), G.HERE / f"raw/{key}-{n}.webp")  # to compare seeds
         except SystemExit as err:  # one bad cutout shouldn't stop the rest
             print(err, flush=True)
 

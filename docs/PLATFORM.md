@@ -5,8 +5,8 @@ The first three games started as separate two-player sites. This page records wh
 ## All games
 
 - Players are chosen once on the home page and used by every game. Names are optional, and every player has a different icon **(default)**.
-- Three or more players: **last one standing** (all but Feed Luncher). If you're caught you're out for the round, and the last player left wins the point.
-- Three rounds (all but Feed Luncher). If the top score is tied, only the tied players play a decider.
+- Three or more players: **last one standing** (all but Feed Luncher and Word Sprayer). If you're caught you're out for the round, and the last player left wins the point.
+- Three rounds (all but Feed Luncher and Word Sprayer). If the top score is tied, only the tied players play a decider.
 - Changing the players ends any game in progress. The player page says so first **(default)**.
 - Every game has a How to play guide, optional and open at any time, worded for the number of players. Clocks stop while it's open.
 
@@ -48,6 +48,17 @@ Made for this site, with the same rules for any number of players. It's all luck
 - Each sphere secretly wants 6 to 10 lunches **(default)**, right or wrong: a different number for everyone with 2 to 5 players, while with 6 two of them share a number. Nothing on the screen may hint at how many are left, so the sphere and the pause between orders look the same every time.
 - Tied players share one last sphere. There's one food for each of them, they pick a different one each, and the sphere wants one of them **(default)**. So it always has a winner, and picking first or last makes no difference.
 - About 20%, 26%, 29%, 32% and 34% of games have a bonus round with 2, 3, 4, 5 and 6 players.
+
+## Word Sprayer
+
+Made for this site, with the same rules for any number of players. It's all luck.
+
+- One turn each, in seat order. The monster drinks one eighth of a test tube, then "What did it say?" offers three things. It didn't say any of them, so the right one is random, each as likely as the others.
+- Right is 1 point. Wrong is nothing. Either way it drinks the next eighth.
+- A turn ends after 30 seconds or all eight eighths, and then the monster sprays water. The clock runs while it drinks. If time runs out during a drink there's no question for that eighth, and a guess already made still counts **(default)**.
+- Nothing is offered twice in a turn.
+- Most right guesses wins. Tied players share one more drink, with no clock: one choice for each of them, a different one each, and only one is right **(default)**. So it always has a winner, and picking first or last makes no difference.
+- About 21%, 28%, 32%, 35% and 37% of games have a bonus drink with 2, 3, 4, 5 and 6 players, if everyone empties the tube.
 
 ## How often a decider is needed
 

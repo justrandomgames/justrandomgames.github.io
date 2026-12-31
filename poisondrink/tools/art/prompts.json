@@ -2,7 +2,8 @@
   "_style": {
     "miniature": "photorealistic product photo of a glossy pearlescent resin miniature {subject}, softly illuminated from within like a decorative night light, warm glow shining through the clear glass, three-quarter view from slightly above, centered with space around it, isolated on a plain seamless pale aqua background, soft diffused studio light, subtle contact shadow, sharp detail, 100mm macro lens, no text, no logos, no letters",
     "scene": "{subject}, glossy pearlescent resin miniature diorama style, softly illuminated from within like a decorative night light, photorealistic, sharp detail, no text, no logos, no letters",
-    "fizz": "{subject}, photorealistic, glossy, glowing brightly from within like a night light, isolated and centered on a plain seamless pale aqua background, soft studio light, sharp detail, no glass, no cup, no text, no logos"
+    "fizz": "{subject}, photorealistic, glossy, glowing brightly from within like a night light, isolated and centered on a plain seamless pale aqua background, soft studio light, sharp detail, no glass, no cup, no text, no logos",
+    "toy": "photorealistic product photo of a glossy vinyl toy of {subject}, front view facing the camera, whole body in view, centered with space around it, isolated on a plain seamless pale aqua background, soft diffused studio light, sharp detail, 100mm macro lens, no text, no logos, no letters"
   },
   "drinks/pineapple": {
     "style": "miniature",
@@ -118,6 +119,19 @@
     "fill": 0.92,
     "flip": true,
     "seed": 1
+  },
+  "orange-monster": {
+    "game": "wordsprayer",
+    "style": "toy",
+    "subject": "one big chubby bright orange monster, huge round body, short stubby arms and legs, two small cream horns, two big round goofy eyes, wide open round mouth with a pink tongue and two little teeth, fluffy orange fur",
+    "w": 640,
+    "h": 640,
+    "out": [
+      640,
+      640
+    ],
+    "fill": 0.96,
+    "seed": 3
   },
   "flamingo-smug": {
     "style": "miniature",

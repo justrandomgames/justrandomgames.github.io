@@ -313,6 +313,10 @@ a { color: inherit; }
 .card__art--feed .tile:nth-child(2) { background: #26070b; }
 .card__art--feed .tile:nth-child(2) img { width: 100%; }
 
+/* Word Sprayer: the game's deep blue room. */
+.card__art--spray { background: radial-gradient(110% 120% at 50% 20%, #2f9dbd, #15607a 55%, #0a2a3d); }
+.card__art--spray .tile { background: linear-gradient(#e9f8ff, #c5e6f3); }
+
 /* ---------- Footer ---------- */
 
 .footer {

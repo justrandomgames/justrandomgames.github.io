@@ -1,0 +1,125 @@
+/* Tokens, buttons, covers and pop-ups are in ../css/base.css. */
+:root {
+  --bg: #0a2a3d;
+  --bg-2: #15607a;
+  --text-dim: #a9cbd8;
+  --banner: #17506a;
+  --cover: #17607c;
+  --orange: #ff7a1a;
+  --water: #45c4ff;
+}
+
+/* The room. */
+.turn, .screen.results { background: radial-gradient(120% 80% at 50% 0%, var(--bg-2), var(--bg) 75%); }
+
+/* ---------- A turn ---------- */
+.turn { gap: 8px; }
+.row { flex: none; list-style: none; margin: 0 auto; padding: 0; width: 100%; max-width: 560px; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
+.row li { min-width: 0; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 1px 6px; padding: 3px 2px; border-radius: 12px; border: 2px solid transparent; opacity: 0.75; }
+.row li.active { opacity: 1; border-color: var(--pc); background: rgba(255, 255, 255, 0.08); }
+.row .tile { --s: 20px; }
+.row strong { font-size: 17px; line-height: 1; font-variant-numeric: tabular-nums; }
+.row li > span:last-child { grid-column: 1 / -1; max-width: 100%; justify-self: center; font-size: 11.5px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.stage { flex: 1; min-height: 0; position: relative; display: grid; place-items: center; container-type: size; }
+.clock { position: absolute; z-index: 2; left: 0; top: 4px; margin: 0; min-width: 72px; padding: 4px 12px; border-radius: 18px; background: rgba(0, 0, 0, 0.28); text-align: center; font-size: 38px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.clock.low { color: #ffd84a; animation: pulse 1s ease-in-out infinite; }
+
+/* The monster and its tube. 1em is the monster's height; monster.js uses the same measure. */
+.duo { flex: none; position: relative; width: 0.8em; height: 1em; font-size: min(96cqh, 112cqw, 430px); }
+.monster { position: absolute; left: -0.13em; top: 0; width: 1em; height: 1em; transform-origin: 50% 96%; -webkit-user-drag: none; }
+.tube {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 0.12em;
+  height: 0.5em;
+  overflow: hidden;
+  border: 0.009em solid rgba(255, 255, 255, 0.85);
+  border-top-width: 0.018em;
+  border-radius: 0.012em 0.012em 0.07em 0.07em;
+  background: rgba(220, 245, 255, 0.16);
+  box-shadow: inset 0.012em 0 0.01em rgba(255, 255, 255, 0.35);
+  transform-origin: 50% 0;
+}
+.duo .tube { position: absolute; left: 0.71em; top: 0.47em; }
+/* The eighths. */
+.tube::after { content: ""; position: absolute; right: 0; top: 0; width: 42%; height: 100%; background: repeating-linear-gradient(to bottom, transparent 0 calc(12.5% - 0.007em), rgba(255, 255, 255, 0.75) calc(12.5% - 0.007em) 12.5%); }
+/* Much wider and taller than the tube, so it still fills it when it turns to stay level. */
+.water { position: absolute; left: -550%; width: 1200%; height: 300%; background: linear-gradient(#8fe0ff, var(--water) 0.03em, #1b93e0 0.4em); opacity: 0.9; transform-origin: 50% 0; }
+.drop { position: absolute; left: 0.335em; top: 0.42em; width: 0.035em; height: 0.035em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 12%, #a8e6ff 30%, var(--water) 75%); }
+
+.prompt { flex: none; width: 100%; max-width: 560px; min-height: 50px; margin: 0 auto; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+.prompt p { grid-column: 2; margin: 0; text-align: center; font-size: 22px; font-weight: 800; line-height: 1.15; }
+.prompt strong { color: var(--pc); }
+
+.options { flex: none; width: 100%; max-width: 480px; margin: 0 auto; display: grid; gap: 8px; }
+.options.two { grid-template-columns: 1fr 1fr; }
+.option {
+  position: relative;
+  min-width: 0;
+  min-height: 52px;
+  padding: 6px 14px;
+  border: 3px solid transparent;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  transition: opacity 0.15s, transform 0.12s;
+}
+.two .option { font-size: 16px; padding-inline: 8px; }
+button.option:active { transform: scale(0.97); }
+.waiting .option { visibility: hidden; }
+.option:disabled { opacity: 1; }
+.revealed .option { opacity: 0.4; }
+.option.said, .revealed .option.said { opacity: 1; background: #2fbf55; color: #fff; }
+.revealed .option.wrong { opacity: 0.8; background: #ffd9d4; text-decoration: line-through; }
+.option.taken { border-color: var(--pc); padding-right: 34px; }
+.taken .tile { --s: 24px; position: absolute; top: 50%; right: 5px; translate: 0 -50%; box-shadow: 0 0 0 2px var(--pc); }
+
+@media (max-height: 560px) {
+  .turn { gap: 5px; }
+  .clock { min-width: 56px; font-size: 28px; }
+  .prompt { min-height: 40px; }
+  .prompt p { font-size: 18px; }
+  .options { gap: 5px; }
+  .option { min-height: 42px; padding-block: 2px; border-radius: 14px; font-size: 16px; }
+  .two .option { font-size: 14px; }
+}
+/* A phone on its side: the monster on the left, the choices on the right. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .turn { display: grid; grid-template: auto 1fr auto auto 1fr / minmax(0, 1fr) minmax(0, 1.2fr); gap: 4px 16px; padding-bottom: calc(var(--safe-bottom) + 6px); }
+  .row { grid-area: 1 / 1 / 2 / 3; }
+  .stage { grid-area: 2 / 1 / 6 / 2; }
+  .prompt { grid-area: 3 / 2; }
+  .options { grid-area: 4 / 2; }
+}
+
+/* ---------- Covers and results: a phone on its side has to reach the button ---------- */
+.cover { justify-content: safe center; overflow-y: auto; }
+@media (max-height: 420px) {
+  .cover { gap: 8px; }
+  .cover .tile { --s: 48px; margin: 0; }
+  .cover h1 { font-size: 28px; max-width: none; }
+  .cover p { font-size: 17px; max-width: 60ch; }
+  .cover .btn { margin-top: 4px; min-height: 44px; padding-block: 10px; }
+}
+.results-monster { width: min(52vw, 26dvh); }
+@media (max-height: 480px) { .results-monster { display: none; } } /* room for the buttons */
+
+/* ---------- How to play ---------- */
+.tutorial-art .duo { font-size: 138px; }
+.tutorial-art .tube { font-size: 230px; margin: 0 8px; }
+.tutorial-art .duo .tube { font-size: inherit; margin: 0; }
+.options.sample { width: 220px; gap: 5px; }
+.sample .option { min-height: 36px; padding: 2px 10px; font-size: 15px; border-radius: 12px; }
+@media (max-height: 600px) {
+  .tutorial-art .duo { font-size: 112px; }
+  .tutorial-art .tube { font-size: 190px; }
+  .sample .option { min-height: 31px; font-size: 14px; }
+}

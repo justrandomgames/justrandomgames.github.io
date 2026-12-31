@@ -59,6 +59,12 @@ p { position: absolute; left: 0; right: 0; font-size: 35px; line-height: 1.2; }
 #feed .bubble { position: absolute; left: 500px; top: 222px; width: 200px; height: 84px; border-radius: 42px; background: #f2f2f7; color: #1c1c1e; font-size: 52px; line-height: 80px; }
 #feed .bubble::after { content: ""; position: absolute; left: 84px; bottom: -15px; width: 32px; height: 17px; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 #feed .art { filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.45)); }
+
+/* Word Sprayer: the monster mid-spray, beside its test tube. */
+#spray { background: radial-gradient(90% 120% at 50% 65%, #2f9dbd, #15607a 50%, #0a2a3d); color: #fff; }
+#spray h1 { top: 40px; }
+#spray p { top: 146px; }
+#spray .drop { filter: drop-shadow(0 6px 8px rgba(0, 20, 40, 0.35)); }
 </style>
 
 <div class="card" id="home">
@@ -116,6 +122,23 @@ p { position: absolute; left: 0; right: 0; font-size: 35px; line-height: 1.2; }
   <img class="art" style="left:752px; top:336px; width:166px; transform:rotate(-16deg)" src="../../snackpicker/art/fruit/strawberry.webp">
   <img class="art" style="left:962px; top:190px; width:206px; transform:rotate(14deg)" src="../../mealsurvivor/art/items/burger.webp">
   <img class="art" style="left:966px; top:416px; width:180px; transform:rotate(20deg)" src="../../snackpicker/art/crackers/pretzel-twist.webp">
+</div>
+
+<div class="card" id="spray">
+  <h1>Word Sprayer</h1>
+  <p>What did it say?</p>
+  <img class="art" style="left:386px; top:196px; width:430px" src="../../wordsprayer/art/orange-monster.webp">
+  <img class="art" style="left:690px; top:268px; width:330px" src="../../assets/word-sprayer/tube-full.svg">
+  <img class="art drop" style="left:150px; top:250px; width:70px; transform:rotate(60deg)" src="../../assets/word-sprayer/drop.svg">
+  <img class="art drop" style="left:60px; top:380px; width:96px; transform:rotate(80deg)" src="../../assets/word-sprayer/drop.svg">
+  <img class="art drop" style="left:214px; top:430px; width:60px; transform:rotate(105deg)" src="../../assets/word-sprayer/drop.svg">
+  <img class="art drop" style="left:120px; top:520px; width:54px; transform:rotate(120deg)" src="../../assets/word-sprayer/drop.svg">
+  <img class="art drop" style="left:318px; top:300px; width:54px; transform:rotate(50deg)" src="../../assets/word-sprayer/drop.svg">
+  <img class="art drop" style="left:262px; top:560px; width:44px; transform:rotate(140deg)" src="../../assets/word-sprayer/drop.svg">
+  <img class="art drop" style="left:1010px; top:240px; width:64px; transform:rotate(-55deg)" src="../../assets/word-sprayer/drop.svg">
+  <img class="art drop" style="left:1080px; top:380px; width:92px; transform:rotate(-78deg)" src="../../assets/word-sprayer/drop.svg">
+  <img class="art drop" style="left:960px; top:470px; width:56px; transform:rotate(-105deg)" src="../../assets/word-sprayer/drop.svg">
+  <img class="art drop" style="left:1050px; top:540px; width:52px; transform:rotate(-125deg)" src="../../assets/word-sprayer/drop.svg">
 </div>
 
 <script>
