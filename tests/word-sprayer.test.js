@@ -4,7 +4,7 @@ import * as G from '../wordsprayer/js/game.js';
 import { SAYINGS } from '../wordsprayer/js/sayings.js';
 import { seeded, people, COUNTS, near, viaJson } from './helpers.js';
 
-const fresh = (n, seed = 1) => G.newMatch(seeded(seed), people(n));
+const fresh = (n, seed = 1) => ({ ...G.newMatch(seeded(seed), people(n)), allowed: Array(n).fill(8) }); // never sprays early
 const wrong = ({ options, said }) => options.find((o) => o !== said);
 
 /** Plays every normal turn. right(seat, eighth) says whether a guess is right. */
@@ -57,14 +57,39 @@ test('the clock ends a turn early, keeps the points, and starts again for the ne
   let m = G.start(fresh(2));
   m = G.guess(m, G.currentQuestion(m).said);
   m = G.spend(m, 29_000);
-  assert.equal(G.timeUp(m), m);
-  m = G.timeUp(G.spend(m, 5000));
+  assert.equal(G.endTurn(m), m);
+  m = G.endTurn(G.spend(m, 5000));
   assert.equal(m.clock, 0);
   assert.equal(m.stage, 'done');
   assert.deepEqual(G.points(m), [1, 0]);
   assert.equal(G.spend(m, 10), m);
   m = G.next(m, seeded(1));
   assert.deepEqual([m.seat, m.clock, m.stage], [1, G.TURN_MS, 'ready']);
+});
+
+test('it can spray early after any drink but the first, about 1 time in 8', () => {
+  const count = Array(9).fill(0);
+  for (let seed = 0; seed < 3000; seed++) G.newMatch(seeded(seed), people(6)).allowed.forEach((k) => { count[k] += 1; });
+  assert.equal(count[0], 0);
+  let left = 18000;
+  for (let k = 1; k < 8; k++) {
+    assert.ok(near(count[k] / left, G.SPRAY_CHANCE, 0.015), `after ${k}: ${count[k] / left}`);
+    left -= count[k];
+  }
+});
+
+test('an early spray ends the turn with no question, and keeps the points', () => {
+  let m = G.start({ ...fresh(2), allowed: [2, 8] });
+  for (let k = 0; k < 2; k++) {
+    assert.equal(G.endTurn(m), m);
+    m = G.guess(m, G.currentQuestion(m).said);
+  }
+  assert.ok(G.spraysEarly(m) && G.matchOk(viaJson(m)));
+  assert.throws(() => G.guess(m, G.currentQuestion(m).said));
+  m = G.endTurn(m);
+  assert.deepEqual([m.stage, G.points(m)], ['done', [2, 0]]);
+  assert.ok(G.matchOk(viaJson(m)));
+  assert.equal(G.next(m, seeded(1)).seat, 1);
 });
 
 test('most right guesses wins', () => {
@@ -101,7 +126,8 @@ test('every seat is equally likely to win', () => {
       const rng = seeded(i * 17 + n);
       let m = G.newMatch(rng, people(n));
       while (m.stage !== 'finished') {
-        if (m.stage === 'drinking') m = G.guess(m, G.currentQuestion(m).options[0]);
+        if (G.turnOver(m)) m = G.endTurn(m);
+        else if (m.stage === 'drinking') m = G.guess(m, G.currentQuestion(m).options[0]);
         else if (m.stage === 'bonus') m = G.pick(m, m.bonus.options[m.bonus.picks.length]);
         else m = m.stage === 'done' ? G.next(m, rng) : G.start(m);
       }
@@ -124,10 +150,10 @@ test('every saved state survives a trip through JSON, and a broken one is turned
     let m = G.start(playTurns(fresh(n), (_, k) => k < 2, seeded(2), check));
     for (const o of m.bonus.options) { check(m); m = G.pick(m, o); }
     check(m);
-    check(G.timeUp(G.spend(G.start(fresh(n)), 30_000)));
+    check(G.endTurn(G.spend(G.start(fresh(n)), 30_000)));
   }
   const m = fresh(3);
-  for (const bad of [null, {}, { ...m, stage: 'x' }, { ...m, seat: 3 }, { ...m, clock: -1 }, { ...m, clock: undefined }, { ...m, stage: 'bonus' }, { ...m, questions: [[], [], []] }]) {
+  for (const bad of [null, {}, { ...m, stage: 'x' }, { ...m, seat: 3 }, { ...m, clock: -1 }, { ...m, clock: undefined }, { ...m, stage: 'bonus' }, { ...m, questions: [[], [], []] }, { ...m, allowed: undefined }, { ...m, allowed: [0, 8, 8] }]) {
     assert.ok(!G.matchOk(bad));
   }
 });

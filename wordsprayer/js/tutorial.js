@@ -16,7 +16,7 @@ export const tutorial = (n) => [
   {
     art: tube(8) + tube(5) + tube(2) + tube(0),
     title: 'You have 30 seconds',
-    text: 'Right or wrong, it drinks the next eighth. When the tube is empty or time runs out, it sprays water and your turn is over.',
+    text: 'Right or wrong, it drinks the next eighth, until the tube is empty or time runs out. But watch out! It can spray the water early, and then your turn is over.',
   },
   {
     art: ['cat', 'dog', 'rabbit'].slice(0, n === 2 ? 2 : 3).map((icon, i) => tile(icon, `who p${i} ${i ? 'lost' : ''}`)).join(''),

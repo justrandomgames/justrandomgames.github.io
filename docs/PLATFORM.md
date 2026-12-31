@@ -56,9 +56,10 @@ Made for this site, with the same rules for any number of players. It's all luck
 - One turn each, in seat order. The monster drinks one eighth of a test tube, then "What did it say?" offers three things. It didn't say any of them, so the right one is random, each as likely as the others.
 - Right is 1 point. Wrong is nothing. Either way it drinks the next eighth.
 - A turn ends after 30 seconds or all eight eighths, and then the monster sprays water. The clock runs while it drinks. If time runs out during a drink there's no question for that eighth, and a guess already made still counts **(default)**.
+- It can also spray early, after any drink but the first, and that ends the turn with no question for that eighth. The chance is 1 in 8 each time **(default)**, so about 6 turns in 10 end early, and a turn has about 5 guesses on average if time doesn't run out.
 - Nothing is offered twice in a turn.
 - Most right guesses wins. Tied players share one more drink, with no clock: one choice for each of them, a different one each, and only one is right **(default)**. So it always has a winner, and picking first or last makes no difference.
-- About 21%, 28%, 32%, 35% and 37% of games have a bonus drink with 2, 3, 4, 5 and 6 players, if everyone empties the tube.
+- About 21%, 25%, 28%, 30% and 32% of games have a bonus drink with 2, 3, 4, 5 and 6 players, if time doesn't run out.
 
 ## How often a decider is needed
 

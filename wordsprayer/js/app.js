@@ -3,7 +3,7 @@
 import { celebrate, stopEffects } from '../../js/shared/effects.js';
 import { createShell, preloader, esc, wait, listNames, tile } from '../../js/shared/ui.js';
 import {
-  EIGHTHS, newMatch, start, spend, timeUp, guess, next, pick, points, leaders, activeSeat, currentQuestion, matchOk,
+  EIGHTHS, newMatch, start, spend, turnOver, endTurn, guess, next, pick, points, leaders, activeSeat, currentQuestion, matchOk,
 } from './game.js';
 import { MONSTER, monster, drink, spray } from './monster.js';
 import { tutorial } from './tutorial.js';
@@ -47,7 +47,7 @@ function showReady() {
   shell.cover({
     player: match.seat,
     title: `${name(match.seat)}, you’re up!`,
-    text: `${match.seat === 0 ? 'The monster drinks, and you guess what it said. ' : ''}You have 30 seconds.`,
+    text: `${match.seat === 0 ? 'The monster drinks, and you guess what it said. ' : ''}You have 30 seconds, unless it sprays first!`,
     button: 'Start',
     action: 'go',
   });
@@ -58,6 +58,12 @@ function showResumeCover() {
   shell.cover({ player: seat, kicker: 'Welcome back', title: `${name(seat)}, keep guessing!`, button: 'Keep playing', action: 'go' });
 }
 
+/** Why a turn ended: what the screen says as it sprays, and on the cover after. */
+function ending({ guessed, seat, clock }) {
+  if (guessed[seat].length === EIGHTHS) return ['All gone!', 'The tube is empty!'];
+  return clock === 0 ? ['Time’s up!', 'Time’s up!'] : ['Surprise!', 'It sprayed early!'];
+}
+
 function showDone() {
   const { match } = shell;
   const { seat } = match;
@@ -65,9 +71,9 @@ function showDone() {
   const count = match.guessed[seat].length;
   shell.cover({
     player: seat,
-    kicker: count === EIGHTHS ? 'The tube is empty!' : 'Time’s up!',
+    kicker: ending(match)[1],
     title: `${name(seat)}, you got ${points(match)[seat]} right!`,
-    text: count === EIGHTHS ? '' : `You guessed ${count} of ${EIGHTHS} times.`,
+    text: count === EIGHTHS ? '' : `You guessed ${count === 1 ? 'once' : `${count} times`}.`,
     button: !last ? `Pass to ${name(seat + 1)}` : leaders(match).length > 1 ? 'It’s a tie! Bonus drink' : 'See who won',
     action: 'next',
   });
@@ -114,7 +120,7 @@ async function nextDrink() {
   $('.options').className = `options waiting ${options.length > 3 ? 'two' : ''}`;
   $('.options').innerHTML = options.map((o) => `<button class="option" type="button" data-action="choose" data-option="${esc(o)}">${esc(o)}</button>`).join('');
   await drink($('.duo'), waterLeft());
-  if (outOfTime()) { endTurn(); return; }
+  if (turnOver(shell.match)) { finishTurn(); return; }
   $('.options').classList.remove('waiting');
   if (inBonus()) showPicks(); else prompt('What did it say?');
   shell.busy = false;
@@ -136,16 +142,16 @@ async function onGuess(text) {
   if (text === said) $(`.row .p${seat} strong`).textContent = points(shell.match)[seat];
   else option(text).classList.add('wrong');
   await wait(800);
-  if (shell.match.stage === 'done' || outOfTime()) endTurn(); else nextDrink();
+  if (shell.match.stage === 'done' || shell.match.clock === 0) finishTurn(); else nextDrink();
 }
 
-/** The tube is empty or time is up: it sprays. */
-async function endTurn() {
+/** The tube is empty, time is up, or it's a surprise: it sprays. */
+async function finishTurn() {
   shell.busy = true;
   stopClock();
-  shell.setMatch(timeUp(shell.match));
+  shell.setMatch(endTurn(shell.match));
   $('.options').classList.add('waiting');
-  prompt(shell.match.guessed[shell.match.seat].length === EIGHTHS ? 'All gone!' : 'Time’s up!');
+  prompt(ending(shell.match)[0]);
   await spray($('.duo'));
   shell.busy = false;
   showDone();
@@ -155,8 +161,6 @@ async function endTurn() {
 // It runs while the monster drinks too. It stops for pop-ups, How to play, and when the page is hidden.
 let ticking = null;
 let lastTick = 0;
-
-const outOfTime = () => shell.match.stage === 'drinking' && shell.match.clock === 0;
 
 function drawClock() {
   const el = $('.clock');
@@ -183,7 +187,7 @@ function tick() {
   shell.match = spend(shell.match, now - lastTick);
   lastTick = now;
   drawClock();
-  if (outOfTime() && !shell.busy) endTurn(); // while the monster is busy, the turn ends when it finishes
+  if (turnOver(shell.match) && !shell.busy) finishTurn(); // while the monster is busy, the turn ends when it finishes
 }
 
 document.addEventListener('visibilitychange', () => (document.hidden ? stopClock() : startClock()));
