@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import * as G from '../feedluncher/js/game.js';
-import { LUNCHES, TITLE_FOOD, picture } from '../feedluncher/js/lunches.js';
+import { LUNCHES, picture } from '../feedluncher/js/lunches.js';
 import { seeded, people, COUNTS, near, viaJson } from './helpers.js';
 
 const runs = (n, count = 300) => Array.from({ length: count }, (_, i) => G.newMatch(seeded(i * 31 + n), people(n)));
@@ -10,7 +10,7 @@ const wrong = ({ foods, wants }) => foods.find((f) => f !== wants);
 
 /** Plays every normal turn. right(seat, order) says whether a guess is right. */
 function playTurns(match, right, rng = seeded(5), each = () => {}) {
-  let m = G.play(match);
+  let m = match;
   each(m);
   for (;;) {
     const order = m.stage === 'feeding' && G.currentOrder(m);
@@ -26,7 +26,7 @@ const tiedMatch = (n, seed = 3) => playTurns(G.newMatch(seeded(seed), people(n))
 
 /** A whole game with every choice made by `choose(foods still free)`. */
 function playOut(rng, n, choose) {
-  let m = G.play(G.newMatch(rng, people(n)));
+  let m = G.newMatch(rng, people(n));
   while (m.stage !== 'finished') {
     if (m.stage === 'feeding') m = G.launch(m, choose(G.currentOrder(m).foods));
     else if (m.stage === 'bonus') m = G.pick(m, choose(m.bonus.foods.filter((f) => !m.bonus.picks.includes(f))));
@@ -81,7 +81,7 @@ test('every seat is equally likely to win, however anyone chooses', () => {
 });
 
 test('a wrong guess fills the sphere and scores nothing', () => {
-  let m = G.startFeeding(G.play(G.newMatch(seeded(1), people(2))));
+  let m = G.startFeeding(G.newMatch(seeded(1), people(2)));
   const first = G.currentOrder(m);
   assert.throws(() => G.launch(m, LUNCHES.find((l) => !first.foods.includes(l))));
   m = G.launch(m, wrong(first));
@@ -135,7 +135,6 @@ test('the lunch list follows its own rules', () => {
     assert.ok(existsSync(new URL(picture(l), new URL('../feedluncher/', import.meta.url))), picture(l));
   }
   assert.equal(new Set(LUNCHES.map(picture)).size, LUNCHES.length);
-  assert.ok(TITLE_FOOD.every((l) => LUNCHES.includes(l)));
 });
 
 test('every saved state survives a trip through JSON', () => {

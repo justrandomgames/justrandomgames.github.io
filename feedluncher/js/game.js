@@ -4,8 +4,8 @@
 // lunch at a time until it's full. For each lunch the sphere secretly wants one of three foods, and the
 // player launches a guess. Most right guesses wins. Players tied for the most play a bonus round.
 //
-// Stages: title -> ready -> feeding -> full -> ready (next player) ... -> finished
-//                                       full -> bonusReady -> bonus -> finished
+// Stages: ready -> feeding -> full -> ready (next player) ... -> finished
+//                              full -> bonusReady -> bonus -> finished
 
 import { MIN_PLAYERS, MAX_PLAYERS, randInt, shuffle } from '../../js/shared/match.js';
 import { LUNCHES } from './lunches.js';
@@ -43,7 +43,7 @@ export function newMatch(rng, players) {
     launched: players.map(() => []), // the foods each seat has launched, one for each order so far
     seat: 0,
     bonus: null, // { seats, foods, wants, picks }. picks: a different food for each of the seats
-    stage: 'title',
+    stage: 'ready',
     winner: null,
   };
 }
@@ -64,8 +64,6 @@ export const activeSeat = (match) => (match.stage === 'bonus' ? match.bonus.seat
 
 /** The foods to choose from, and the one that's wanted. */
 export const currentOrder = (match) => (match.stage === 'bonus' ? match.bonus : match.orders[match.seat][match.launched[match.seat].length]);
-
-export const play = (match) => (match.stage === 'title' ? { ...match, stage: 'ready' } : match);
 
 export function startFeeding(match) {
   if (match.stage === 'ready') return { ...match, stage: 'feeding' };
@@ -105,7 +103,7 @@ export function pick(match, food) {
 
 // ---- Saved games ----
 
-const STAGES = ['title', 'ready', 'feeding', 'full', 'bonusReady', 'bonus', 'finished'];
+const STAGES = ['ready', 'feeding', 'full', 'bonusReady', 'bonus', 'finished'];
 const ALL = new Set(LUNCHES);
 
 const orderOk = (o, size) => o?.foods?.length === size && o.foods.every((f) => ALL.has(f)) && o.foods.includes(o.wants);

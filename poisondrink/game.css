@@ -181,7 +181,6 @@ html:not(.art-ok) .pool {
   -webkit-user-drag: none;
   filter: drop-shadow(0 6px 8px rgba(0, 40, 50, 0.4));
 }
-#monster { z-index: 6; } /* in front of the cloud, or something this small would be lost in it */
 /* ---------- Eyes closed (while the sea monster poisons) ---------- */
 /* The whole screen goes dark, so a peek shows nothing. */
 .eyes {
@@ -208,8 +207,7 @@ html:not(.art-ok) .pool {
 .eyes.open .eyes-title { color: var(--pearl); }
 .modal-backdrop.low { place-items: end center; padding-bottom: calc(var(--safe-bottom) + 20px); background: rgba(10, 15, 18, 0.3); }
 .results-pool { display: flex; align-items: end; justify-content: center; gap: 6px; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35)); }
-.results-pool img:first-child { width: min(17vw, 72px); }
-.results-pool img:last-child { width: min(40vw, 170px); }
+.results-pool img { width: min(38vw, 160px); }
 /* Short screens: a tighter top bar. */
 @media (max-height: 600px) {
   :root { --nav-top: 6px; }
@@ -222,18 +220,21 @@ html:not(.art-ok) .pool {
   .cover .tile { --s: 80px; }
   .eyes-count { font-size: 72px; }
 }
-/* Three or more players: how many poisoned drinks are still out there. */
+/* Three or more players: how many poisoned drinks are still out there. Sits between the two pool floats. */
 .poison-left {
   position: absolute;
   z-index: 2;
-  left: 14px;
+  left: 50%;
+  translate: -50% 0;
   bottom: calc(var(--safe-bottom) + 12px);
   margin: 0;
-  padding: 6px 12px;
-  border-radius: 999px;
+  padding: 6px 10px;
+  border-radius: 14px;
   background: rgba(20, 16, 32, 0.72);
   font-size: 14px;
+  line-height: 1.25;
   font-weight: 700;
+  text-align: center;
+  white-space: pre;
 }
 .poison-left:empty { display: none; }
-@media (max-width: 350px) { .poison-left { left: 8px; padding: 6px 10px; font-size: 12px; } } /* leaves room for the sea monster */

@@ -109,7 +109,8 @@ function updatePoisonLeft() {
 function poisonText() {
   const r = shell.match.round;
   if (isTwo() || r.phase !== 'sipping') return '';
-  return `${poisonsLeft(r)} poisoned · ${drinksLeft(r)} drinks left`;
+  const left = drinksLeft(r);
+  return `${poisonsLeft(r)} poisoned\n${left} drink${left === 1 ? '' : 's'} left`;
 }
 
 // ---------- The scene ----------
@@ -155,17 +156,17 @@ function placeDrink(el, slot) {
   for (const side of ['left', 'top', 'width', 'height']) hit[side] = `${slot.hit[side]}px`;
 }
 
-/** Where the flamingo floats, and the little sea monster's two spots: in the pool, and at the front of the bar. */
+/** The flamingo floats on the right and the sea monster on the left; `bar` is where the monster goes to poison. */
 function poolSpots() {
   const L = layout;
   const scene = app.querySelector('.scene').getBoundingClientRect();
-  const size = Math.round(Math.max(64, Math.min(L.drink * 1.35, 150, L.pool * 1.25 + 20)));
-  const small = Math.round(Math.max(34, size * 0.42));
-  const flamingo = { size, left: scene.width - size - 8, top: scene.height - size - Math.max(4, (L.pool - size) * 0.35) };
+  const label = isTwo() ? 0 : 118; // room between them for "drinks left"
+  const size = Math.round(Math.max(64, Math.min(L.drink * 1.35, 150, L.pool * 1.25 + 20, (scene.width - 16 - label) / 2)));
+  const top = scene.height - size - Math.max(4, (L.pool - size) * 0.35);
   return {
-    flamingo,
-    monster: { size: small, left: flamingo.left - small - 2, top: flamingo.top + size - small }, // right beside it, clear of the label
-    bar: { size: small, left: (scene.width - small) / 2, top: L.canopy + L.ellipse.top + L.ellipse.height - small * 0.78 },
+    flamingo: { size, left: scene.width - size - 8, top },
+    monster: { size, left: 8, top },
+    bar: { size, left: (scene.width - size) / 2, top: L.canopy + L.ellipse.top + L.ellipse.height - size * 0.78 },
   };
 }
 
@@ -238,7 +239,7 @@ const CLOSED_EYE = `<svg class="eyes-icon" viewBox="0 0 120 60" aria-hidden="tru
   <path d="M12 18 Q60 58 108 18" />
   <path d="M30 34 L22 48 M48 41 L45 56 M72 41 L75 56 M90 34 L98 48" />
 </svg>`;
-const EYES_READ_MS = 1800; // time to read "close your eyes" before the count starts
+const EYES_READ_MS = 1800; // time to read "don't look" before the count starts
 const EYES_COUNT = 5;
 
 /**
@@ -251,7 +252,7 @@ function eyesClosed() {
   el.className = 'eyes';
   el.setAttribute('role', 'status');
   el.innerHTML = `${CLOSED_EYE}
-    <p class="eyes-title">Everybody close your eyes!</p>
+    <p class="eyes-title">Everybody don't look!</p>
     <p class="eyes-text">Count to five out loud. No peeking!</p>
     <p class="eyes-count" aria-hidden="true"></p>`;
   app.querySelector('.screen').append(el);

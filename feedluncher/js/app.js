@@ -2,9 +2,9 @@
 
 import { celebrate, stopEffects } from '../../js/shared/effects.js';
 import { createShell, preloader, esc, wait, speed, ended, listNames, tile, reducedMotion } from '../../js/shared/ui.js';
-import { LUNCHES, TITLE_FOOD, picture } from './lunches.js';
+import { LUNCHES, picture } from './lunches.js';
 import {
-  newMatch, play, startFeeding, launch, next, pick, points, guesses, leaders, activeSeat, currentOrder, backwards, matchOk,
+  newMatch, startFeeding, launch, next, pick, points, guesses, leaders, activeSeat, currentOrder, backwards, matchOk,
 } from './game.js';
 import { sphere, bubble, food, DOTS } from './sphere.js';
 import { tutorial } from './tutorial.js';
@@ -16,7 +16,7 @@ const shell = createShell({
   art: LUNCHES.map(picture),
   tutorial,
   onAction,
-  start: () => startMatch('title'),
+  start: startMatch,
   resume,
   check: matchOk,
   roundLabel: () => (shell.match.stage === 'bonus' ? 'Bonus round' : `${name(activeSeat(shell.match))} is feeding`),
@@ -26,58 +26,10 @@ const name = (seat) => esc(shell.name(seat));
 const names = (seats) => esc(listNames(seats.map(shell.name)));
 const $ = (sel) => app.querySelector(sel);
 
-function startMatch(stage) {
+function startMatch() {
   stopEffects();
-  const match = newMatch(Math.random, shell.players);
-  shell.setMatch(stage === 'title' ? match : play(match));
-  if (stage === 'title') showTitle(); else showReady();
-}
-
-// ---------- Title ----------
-function showTitle() {
-  const title = 'Feed Luncher';
-  shell.setScreen(`
-    <div class="screen title-screen">
-      <h1 class="game-title" aria-label="${title}"><span aria-hidden="true">${backwards(title).toLowerCase()}</span></h1>
-      <div class="stage">
-        ${sphere()}
-        ${TITLE_FOOD.map((lunch, i) => `<img class="food" style="--i:${i}" src="${picture(lunch)}" alt="" draggable="false">`).join('')}
-      </div>
-      <button class="btn btn-red" data-action="play">Play</button>
-    </div>`);
-  flipTitle(title);
-  pictures.orTimeout(TITLE_FOOD.map(picture)).then(launchTitleFood);
-}
-
-async function flipTitle(title) {
-  const el = $('.game-title span');
-  await wait(reducedMotion() ? 900 : 1500);
-  if (!el.isConnected) return;
-  const turn = (from, to) => ended(el.animate([{ transform: `rotateY(${from}deg)` }, { transform: `rotateY(${to}deg)` }], { duration: speed(220), easing: 'ease-in-out', fill: 'forwards' }), speed(220));
-  await turn(0, 90);
-  el.textContent = title;
-  await turn(-90, 0);
-}
-
-/** One food at a time flies into the sphere, from a different side each time, for as long as the title is up. */
-async function launchTitleFood() {
-  const stage = $('.stage');
-  if (!stage) return;
-  if (reducedMotion()) { stage.classList.add('still'); return; }
-  const foods = [...stage.querySelectorAll('.food')];
-  for (let i = 0; stage.isConnected; i = (i + 1) % foods.length) {
-    const angle = (i * 137.5 + 200) * (Math.PI / 180); // the golden angle, so neighbours never come from the same side
-    const x = Math.cos(angle) * stage.clientWidth * 0.62;
-    const y = Math.sin(angle) * stage.clientHeight * 0.44;
-    const anim = foods[i].animate([
-      { transform: `translate(-50%, -50%) translate(${x}px, ${y}px) rotate(-50deg) scale(0.9)`, opacity: 0 },
-      { opacity: 1, offset: 0.2 },
-      { transform: `translate(-50%, -50%) translate(${x * 0.35}px, ${y * 0.35}px) rotate(10deg) scale(0.85)`, opacity: 1, offset: 0.78 },
-      { transform: 'translate(-50%, -50%) rotate(30deg) scale(0.1)', opacity: 0 },
-    ], { duration: 1300, easing: 'ease-in' });
-    await ended(anim, 1300);
-    if (document.hidden) await wait(1000);
-  }
+  shell.setMatch(newMatch(Math.random, shell.players));
+  showReady();
 }
 
 // ---------- Your turn ----------
@@ -307,21 +259,19 @@ function showResults(party) {
 function onAction(action, el) {
   if (shell.busy) return;
   switch (action) {
-    case 'play': shell.setMatch(play(shell.match)); showReady(); break;
     case 'feed': shell.setMatch(startFeeding(shell.match)); showFeeding(); break;
     case 'choose': if (shell.match.stage === 'bonus') onPick(el.dataset.food); else onLaunch(el.dataset.food); break;
     case 'next':
       shell.setMatch(next(shell.match, Math.random));
       if (shell.match.stage === 'finished') showResults(true); else showReady();
       break;
-    case 'again': startMatch('ready'); break;
+    case 'again': startMatch(); break;
     default: break;
   }
 }
 
 function resume() {
   switch (shell.match.stage) {
-    case 'title': showTitle(); break;
     case 'feeding': case 'bonus': showResumeCover(); break;
     case 'full': showFull(); break;
     case 'finished': showResults(false); break; // without the party

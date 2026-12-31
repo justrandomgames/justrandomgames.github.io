@@ -16,7 +16,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "assets" / "share"
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-CARDS = {"home": "home", "snack": "snack-picker", "poison": "poison-drink-2", "meal": "meal-survivor",
+CARDS = {"home": "home", "snack": "snack-picker", "poison": "poison-drink-3", "meal": "meal-survivor",
          "feed": "feed-luncher-2"}
 
 

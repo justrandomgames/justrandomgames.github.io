@@ -12,7 +12,7 @@ export const tutorial = (n) => {
     {
       art: pic(MONSTER.swim) + pic(drinkSrc('blue')) + pic(drinkSrc('sunset')),
       title: 'The sea monster strikes',
-      text: `Everybody closes their eyes and counts to five out loud. A tiny sea monster poisons ${poisoned}, and then they all get shuffled. Nobody knows which!`,
+      text: `Everybody closes their eyes and counts to five out loud. A sea monster poisons ${poisoned}, and then they all get shuffled. Nobody knows which!`,
     },
     {
       art: pic(drinkSrc('pineapple')) + pic(drinkSrc('lime', 'drained')) + pic(drinkSrc('pink')),

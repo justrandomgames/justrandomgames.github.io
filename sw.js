@@ -70,7 +70,7 @@ const CORE = [
   'assets/poison-drink/lime-poison.webp',
   'assets/poison-drink/pineapple.webp',
   'poisondrink/art/flamingo-smug.webp',
-  'poisondrink/art/monster.webp',
+  'poisondrink/art/sea-monster.webp',
   'assets/snack-picker/cheddar.webp',
   'assets/snack-picker/pretzel-twist.webp',
   'assets/snack-picker/strawberry.webp',

@@ -10,7 +10,7 @@
 .btn-red { background: linear-gradient(#ff5a45, #d81e12); color: #fff; }
 
 /* The room. Every screen paints it, or Safari leaves the strip behind the clock in the last cover's colour. */
-.title-screen, .feed, .full-screen, .screen.results { background: radial-gradient(120% 80% at 50% 0%, var(--bg-2), var(--bg) 70%); }
+.feed, .full-screen, .screen.results { background: radial-gradient(120% 80% at 50% 0%, var(--bg-2), var(--bg) 70%); }
 
 /* ---------- The sphere: plain, red and glowing. The glow does all the acting. ---------- */
 .sphere {
@@ -69,17 +69,6 @@
 .typing i:nth-child(2) { animation-delay: 0.15s; }
 .typing i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes typing { 0%, 60%, 100% { transform: none; opacity: 0.5; } 30% { transform: translateY(-5px); opacity: 1; } }
-
-/* ---------- Title ---------- */
-.title-screen { align-items: center; gap: 8px; padding-bottom: calc(var(--safe-bottom) + 28px); }
-.game-title { margin: 8px 0 0; font-size: clamp(40px, 13vw, 64px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; perspective: 700px; }
-.game-title span { display: inline-block; }
-.title-screen .stage { flex: 1; min-height: 0; width: 100%; position: relative; display: grid; place-items: center; container-type: size; }
-.title-screen .sphere { --d: min(52cqw, 52cqh, 300px); }
-.title-screen .btn { min-width: 200px; }
-.food { position: absolute; left: 50%; top: 50%; width: min(27cqw, 24cqh, 130px); opacity: 0; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
-/* Reduced motion: the food sits in a ring round the sphere. */
-.stage.still .food { --a: calc(var(--i) * 45deg - 90deg); opacity: 1; width: min(20cqw, 17cqh, 100px); transform: translate(-50%, -50%) translate(calc(cos(var(--a)) * min(39cqw, 260px)), calc(sin(var(--a)) * min(41cqh, 260px))); }
 
 /* ---------- Feeding ---------- */
 .feed { gap: 8px; }
@@ -159,9 +148,6 @@ button.choice:active { transform: scale(0.95); }
   .cover h1 { font-size: 28px; max-width: none; }
   .cover p { font-size: 17px; max-width: 60ch; }
   .cover .btn { margin-top: 4px; min-height: 44px; padding-block: 10px; }
-  .title-screen { padding-bottom: 12px; }
-  .game-title { font-size: 34px; margin: 0; }
-  .title-screen .btn { min-height: 44px; padding-block: 10px; }
 }
 
 /* ---------- Full ---------- */

@@ -1,4 +1,4 @@
-// Every lunch a sphere can want, and the food on the title screen. The pictures are the other games' own.
+// Every lunch a sphere can want. The pictures are the other games' own.
 //
 // Adding a lunch: lowercase letters and spaces only, no brand names, nothing that reads the same both
 // ways (naan), and read it backwards first: if it spells something rude, leave it out. A turn can
@@ -56,5 +56,3 @@ const PICTURES = {
 
 export const LUNCHES = Object.keys(PICTURES);
 export const picture = (lunch) => PICTURES[lunch];
-
-export const TITLE_FOOD = ['cheese cracker', 'taco', 'strawberry', 'burger', 'pretzel', 'pizza', 'watermelon', 'bacon'];

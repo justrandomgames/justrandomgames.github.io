@@ -7,12 +7,12 @@
 
 1. Generate with FLUX.1-schnell (Apache-2.0) through mflux, 4-bit, 4 steps.
    (Poisoned drinks aren't generated here: tools/art/poison.py lays a generated fizz over the safe drink.
-    Nor are sipped ones: tools/art/empty.py takes the drink out of the full picture.)
+    Nor are sipped ones: tools/art/empty.py takes the drink out of the full picture.
+    Nor is the laughing sea monster: tools/art/grin.py makes it from the calm one.)
 2. Cut out with Apple Vision (tools/art/cutout, compiled from cutout.swift), unless "cut" is false.
 3. Trim, fit and save WebP with transparency. "retouch" boxes (in the output picture) are blurred, for
    marks that look like lettering or a logo. Remeasure them after a reseed. "fill_holes" fills holes the cutout punched through a
    solid object (the canopy); never use it on the drinks, whose clear glass should stay see-through.
-   "darken" (above 1) deepens the colours but keeps white eyes and teeth white.
 
 Needs macOS 14+, Pillow, and mflux in ~/.venvs/snack-art (shared with Snack Picker):
     uv venv ~/.venvs/snack-art --python 3.11 && VIRTUAL_ENV=~/.venvs/snack-art uv pip install mflux
@@ -102,9 +102,6 @@ def make(key, spec, styles, seed):
     img = fit(img, spec)
     if spec.get("flip"):  # mirrored
         img = ImageOps.mirror(img)
-    if spec.get("darken"):  # deepens the colours but keeps white eyes and teeth white
-        curve = [round(255 * (v / 255) ** spec["darken"]) for v in range(256)]
-        img = img.point(curve * 3 + list(range(256)))
     if spec.get("fill_holes"):  # solid objects only; the drinks' clear glass should stay see-through
         from fill_holes import fill_holes  # needs scipy, which only this step uses
         img = fill_holes(img)

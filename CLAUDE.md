@@ -3,7 +3,7 @@
 [www.justrandomgames.com](https://www.justrandomgames.com): party games for 2 to 6 players on one phone. Choose the players once, then pick a game.
 
 - **Snack Picker**: hide on a snack, then don't pick anyone else's.
-- **Poison Drink**: a tiny sea monster has poisoned some of the drinks. Take turns sipping.
+- **Poison Drink**: a sea monster has poisoned some of the drinks. Take turns sipping.
 - **Meal Survivor**: pick a food or an animal and hope it isn't knocked out.
 - **Feed Luncher**: your sphere won't say what it's hungry for. Launch a food, hope it's the right one, and keep going until it's full.
 
@@ -19,7 +19,7 @@ Plain HTML, CSS and JavaScript modules. No build step, no dependencies, no track
 - `sw.js`: offline support. Raise the version in `CACHE` and update the `CORE` list when files change.
 - `assets/share/`: the pictures shown when a link is shared, made by `tools/share/make.py` from `cards.html`. Apps keep them for a long time, so give a changed one a new file name.
 - `docs/PLATFORM.md`: rule decisions for 3 to 6 players, and how even the odds are.
-- `poisondrink/tools/art/`: makes the drink pictures on a Mac, with nothing uploaded. Prompts and seeds are in `prompts.json`; `batch.py` makes the pictures, `poison.py` the poisoned versions and `empty.py` the sipped ones, both from the full picture, so a glass never changes shape. Art is unbranded, with no text or logos.
+- `poisondrink/tools/art/`: makes the drink pictures on a Mac, with nothing uploaded. Prompts and seeds are in `prompts.json`; `batch.py` makes the pictures, `poison.py` the poisoned versions and `empty.py` the sipped ones, both from the full picture, so a glass never changes shape. `grin.py` makes the laughing sea monster from the calm one. Art is unbranded, with no text or logos.
 
 ## Run locally
 

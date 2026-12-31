@@ -39,8 +39,8 @@ export const drinkSrc = (id, state = '') => `art/drinks/${id}${state ? `-${state
 export const FLAMINGO = 'art/flamingo-smug.webp'; // floats in the pool
 
 export const MONSTER = {
-  swim: 'art/monster.webp',
-  grin: 'art/monster-grin.webp',
+  swim: 'art/sea-monster.webp',
+  grin: 'art/sea-monster-grin.webp',
 };
 
 export const SCENE_FILES = ['art/canopy.webp', 'art/bar.webp', 'art/pool.webp'];
