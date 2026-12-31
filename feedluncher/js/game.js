@@ -13,8 +13,6 @@ import { LUNCHES } from './lunches.js';
 export const HUNGER = [6, 7, 8, 9, 10];
 export const CHOICES = 3; // foods to guess from
 
-export const backwards = (text) => [...text].reverse().join('');
-
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 
 /** Different for everyone, until there are more players than numbers. */

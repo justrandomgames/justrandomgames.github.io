@@ -44,7 +44,7 @@ Made for this site, with the same rules for any number of players. It's all luck
 
 - One turn each, in seat order, not three rounds **(default)**. Most right guesses wins.
 - For each lunch the sphere secretly wants one of three foods, each as likely as the others. No food is offered twice in a turn, so nothing can be worked out from earlier orders.
-- After each guess the sphere texts what it wanted, backwards. That's only for fun: it comes too late to help.
+- After each guess the sphere texts what it wanted.
 - Each sphere secretly wants 6 to 10 lunches **(default)**, right or wrong: a different number for everyone with 2 to 5 players, while with 6 two of them share a number. Nothing on the screen may hint at how many are left, so the sphere and the pause between orders look the same every time.
 - Tied players share one last sphere. There's one food for each of them, they pick a different one each, and the sphere wants one of them **(default)**. So it always has a winner, and picking first or last makes no difference.
 - About 20%, 26%, 29%, 32% and 34% of games have a bonus round with 2, 3, 4, 5 and 6 players.

@@ -1,8 +1,7 @@
 // Every lunch a sphere can want. The pictures are the other games' own.
 //
-// Adding a lunch: lowercase letters and spaces only, no brand names, nothing that reads the same both
-// ways (naan), and read it backwards first: if it spells something rude, leave it out. A turn can
-// offer 30 different lunches, so never have fewer than that.
+// Adding a lunch: lowercase letters and spaces only, no brand names. A turn can offer 30
+// different lunches, so never have fewer than that.
 
 const SNACKS = '../snackpicker/art';
 const MEALS = '../mealsurvivor/art/items';

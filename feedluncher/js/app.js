@@ -4,7 +4,7 @@ import { celebrate, stopEffects } from '../../js/shared/effects.js';
 import { createShell, preloader, esc, wait, speed, ended, listNames, tile, reducedMotion } from '../../js/shared/ui.js';
 import { LUNCHES, picture } from './lunches.js';
 import {
-  newMatch, startFeeding, launch, next, pick, points, guesses, leaders, activeSeat, currentOrder, backwards, matchOk,
+  newMatch, startFeeding, launch, next, pick, points, guesses, leaders, activeSeat, currentOrder, matchOk,
 } from './game.js';
 import { sphere, bubble, food, DOTS } from './sphere.js';
 import { tutorial } from './tutorial.js';
@@ -105,7 +105,7 @@ async function serve() {
     $('.tray').innerHTML = foods.map((f) => `<button class="choice" type="button" data-action="choose" data-food="${f}">${food(f)}</button>`).join('');
   });
   await Promise.all([dots(), pictures.orTimeout(foods.map(picture))]);
-  say('yrgnuh m’I');
+  say('I’m hungry');
   $('.tray').classList.remove('waiting');
   if (shell.match.stage === 'bonus') showPicks(); else prompt('What does it want?');
   shell.busy = false;
@@ -122,7 +122,7 @@ const choice = (f) => $(`.choice[data-food="${f}"]`);
 
 /** Shows what it wanted: that food stays bright and the rest fade. */
 function reveal(wants) {
-  say(backwards(wants), 'order');
+  say(wants, 'order');
   $('.tray').classList.add('revealed');
   choice(wants).classList.add('wanted');
 }
@@ -203,7 +203,7 @@ async function onPick(f) {
   const { wants } = shell.match.bonus;
   await dots();
   reveal(wants);
-  await wait(1300); // long enough to read it backwards
+  await wait(1300); // time to read it
   await flyFood(wants);
   react(true);
   await wait(600);
@@ -220,7 +220,7 @@ function showFull() {
   const button = !last ? `Pass to ${name(p + 1)}` : tied ? 'It’s a tie! Bonus round' : 'See who won';
   shell.setScreen(`
     <div class="screen full-screen">
-      ${bubble('lluf m’I')}
+      ${bubble('I’m full')}
       ${sphere('full')}
       <h1>Your sphere is full.</h1>
       <p>${name(p)}, you guessed <strong>${points(match)[p]}</strong> right!</p>

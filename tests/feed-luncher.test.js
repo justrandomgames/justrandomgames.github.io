@@ -131,7 +131,6 @@ test('the lunch list follows its own rules', () => {
   assert.ok(LUNCHES.length >= G.CHOICES * Math.max(...G.HUNGER));
   for (const l of LUNCHES) {
     assert.match(l, /^[a-z]+( [a-z]+)*$/);
-    assert.notEqual(l, G.backwards(l), `${l} reads the same both ways`);
     assert.ok(existsSync(new URL(picture(l), new URL('../feedluncher/', import.meta.url))), picture(l));
   }
   assert.equal(new Set(LUNCHES.map(picture)).size, LUNCHES.length);
