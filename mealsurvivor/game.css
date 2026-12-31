@@ -126,7 +126,7 @@ body:has(.countdown) .topnav { visibility: hidden; }
 /* The countdown: a black screen, "Here come the knockouts… Don't look!", and a glowing
    red-to-purple ring with a glowing red 1, 2, 3 in the middle. */
 .countdown {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 25;
   display: flex;

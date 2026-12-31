@@ -184,7 +184,7 @@ html:not(.art-ok) .pool {
 /* ---------- Eyes closed (while the sea monster poisons) ---------- */
 /* The whole screen goes dark, so a peek shows nothing. */
 .eyes {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 25;
   display: flex;

@@ -113,6 +113,9 @@ export function createShell({ game, art, tutorial, onAction, start, resume, chec
       shell.hideToast();
       app.innerHTML = html;
       app.scrollTop = 0;
+      const cover = app.querySelector('.cover'); // Safari's bars take the page's colour, so match the player's
+      const color = cover ? getComputedStyle(cover).getPropertyValue('--pc') : '';
+      for (const page of [document.documentElement, document.body]) page.style.background = color;
       fitBanner();
       newGameBtn.hidden = !shell.match;
     },
